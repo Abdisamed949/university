@@ -1,0 +1,238 @@
+:root {
+    --primary: #0b3c5d;
+    --primary-deep: #082d46;
+    --navy: #082d46;
+    --sky: #2e9de0;
+    --sky-deep: #0ea5e9;
+    --secondary: #ffffff;
+    --accent: #2d9cdb;
+    --accent-gold: #f2c94c;
+    --text: #1c2733;
+    --muted: #637184;
+    --surface: #f4f8fc;
+    --card-radius: 14px;
+    --card-shadow: 0 8px 22px rgba(8, 45, 70, .08);
+    --card-shadow-hover: 0 14px 28px rgba(8, 45, 70, .16);
+}
+
+html { scroll-behavior: smooth; }
+body {
+    font-family: "Open Sans", "Roboto", "Segoe UI", sans-serif;
+    color: var(--text);
+    background: var(--secondary);
+}
+h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
+    font-family: "Poppins", "Montserrat", sans-serif;
+}
+.section-title { font-size: clamp(1.55rem, 2vw, 2.15rem); font-weight: 700; }
+
+/* =========================================
+   Fixed header (top info bar + navbar stacked together)
+========================================= */
+.site-header-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1030;
+}
+
+#home, #about, #programs, #teachers, #portal, #news, #admissions, #contact {
+    scroll-margin-top: 118px;
+}
+
+.top-infobar {
+    background: var(--navy);
+    color: #d9e9f4;
+    font-size: .85rem;
+    padding: .4rem 0;
+}
+.top-infobar .container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem .9rem;
+}
+.top-infobar a { color: #d9e9f4; text-decoration: none; }
+.top-infobar a:hover { color: #fff; }
+.top-infobar .infobar-item { display: inline-flex; align-items: center; gap: .35rem; }
+.top-infobar .infobar-left { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.top-infobar .infobar-right { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; }
+.top-infobar .social-links { display: flex; align-items: center; gap: .65rem; }
+.top-infobar .social-links a { font-size: 1rem; }
+
+/* =========================================
+   Navbar
+========================================= */
+.main-navbar {
+    background: linear-gradient(100deg, var(--sky-deep), var(--sky));
+    backdrop-filter: blur(7px);
+    padding: .85rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, .18);
+    transition: all .28s ease;
+}
+.main-navbar.scrolled {
+    background: linear-gradient(100deg, var(--sky-deep), var(--sky));
+    box-shadow: 0 10px 26px rgba(8, 33, 52, .28);
+    padding: .55rem 0;
+}
+.main-navbar .navbar-brand span { color: #fff; font-size: 1.15rem; letter-spacing: .2px; }
+.main-navbar .nav-link {
+    color: #fff;
+    font-weight: 600;
+    border-radius: 999px;
+    font-size: .92rem;
+    padding: .45rem .8rem !important;
+}
+.main-navbar .nav-link:hover { color: #fff; background: rgba(255, 255, 255, .2); }
+.main-navbar .nav-link.active { color: var(--navy); background: #fff; }
+.main-navbar .navbar-collapse.show,
+.main-navbar .navbar-collapse.collapsing {
+    background: var(--sky-deep);
+    padding: .75rem;
+    border-radius: .6rem;
+    margin-top: .5rem;
+}
+.brand-logo {
+    width: 44px;
+    height: 44px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, .85);
+    background: #fff;
+}
+
+/* =========================================
+   Hero
+========================================= */
+.hero-section { min-height: 92vh; display: flex; align-items: center; position: relative; overflow: hidden; }
+.hero-bg-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.03); }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(120deg, rgba(8, 45, 70, .84), rgba(11, 60, 93, .58)); }
+.hero-content { position: relative; z-index: 2; animation: fadeInUp .9s ease; }
+
+/* =========================================
+   Buttons
+========================================= */
+.btn { border-radius: 999px; font-weight: 600; }
+.btn-primary { background: var(--primary); border-color: var(--primary); }
+.btn-primary:hover { background: var(--primary-deep); border-color: var(--primary-deep); }
+.btn-accent { background: var(--accent-gold); color: #1f2937; border-color: var(--accent-gold); }
+.btn-accent:hover { background: #dfb83d; border-color: #dfb83d; color: #1f2937; }
+
+/* =========================================
+   Shared section / card styling
+========================================= */
+.section-surface { background: var(--surface); }
+.campus-list li { margin-bottom: .6rem; color: var(--muted); }
+.campus-list i { color: var(--accent); margin-right: .35rem; }
+
+.card {
+    border-radius: var(--card-radius) !important;
+    box-shadow: var(--card-shadow) !important;
+    overflow: hidden;
+}
+
+.dept-card,
+.news-card,
+.staff-card,
+.testimonial-card,
+.about-card {
+    border-radius: var(--card-radius);
+    transition: transform .25s ease, box-shadow .25s ease;
+    cursor: pointer;
+}
+.dept-card:hover,
+.news-card:hover,
+.staff-card:hover,
+.testimonial-card:hover,
+.about-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--card-shadow-hover) !important;
+}
+
+.dept-image { width: 100%; height: 180px; object-fit: cover; }
+.department-list { padding-left: 1rem; font-size: .92rem; }
+.department-list li { margin-bottom: .35rem; color: #42566d; }
+
+.portal-box {
+    border-radius: 20px;
+    background: linear-gradient(145deg, #fff, #f6fbff);
+    border: 1px solid #e7eef7;
+    box-shadow: 0 10px 24px rgba(10, 36, 58, .08);
+}
+
+.news-image { height: 220px; object-fit: cover; transition: transform .35s ease; }
+.news-card:hover .news-image { transform: scale(1.08); }
+.news-content {
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    transition: all .25s ease;
+}
+.news-card:hover .news-content { -webkit-line-clamp: unset; max-height: none; color: #2f3f52; }
+
+.staff-photo { width: 100%; height: 240px; object-fit: cover; }
+
+.testimonial-image { width: 100%; height: 260px; object-fit: cover; }
+.testimonial-card p { color: var(--muted); }
+
+.about-card-text {
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+}
+
+.form-control { border-radius: 12px; border-color: #d5e0ee; }
+.form-control:focus { border-color: #88bee0; box-shadow: 0 0 0 .18rem rgba(45, 156, 219, .22); }
+
+/* =========================================
+   Footer
+========================================= */
+.footer-dark { background: linear-gradient(140deg, var(--navy), var(--primary)); }
+.footer-dark a { color: #d9e9f4; text-decoration: none; }
+.footer-dark a:hover { color: #fff; }
+.footer-dark h6 { color: #fff; font-weight: 700; letter-spacing: .3px; }
+.footer-dark .footer-contact-item { display: flex; align-items: flex-start; gap: .5rem; margin-bottom: .55rem; color: #d9e9f4; }
+.footer-dark .footer-contact-item i { color: var(--accent-gold); margin-top: .2rem; }
+.footer-dark .social-links { display: flex; gap: .75rem; }
+.footer-dark .social-links a {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, .1);
+    border-radius: 50%;
+    transition: background .2s ease;
+}
+.footer-dark .social-links a:hover { background: var(--sky); }
+.footer-dark hr { border-color: rgba(255, 255, 255, .12); }
+
+/* =========================================
+   Animations
+========================================= */
+.reveal-on-scroll { opacity: 0; transform: translateY(26px); transition: all .7s ease; }
+.reveal-on-scroll.active { opacity: 1; transform: translateY(0); }
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* =========================================
+   Responsive
+========================================= */
+@media (max-width: 991px) { .hero-section { min-height: 78vh; } }
+@media (max-width: 767px) {
+    .top-infobar .container { justify-content: center; text-align: center; }
+    .top-infobar .infobar-left, .top-infobar .infobar-right { justify-content: center; width: 100%; }
+}
+@media (max-width: 575px) {
+    .hero-section { min-height: 72vh; }
+    .hero-content h1 { font-size: 2rem; }
+}
