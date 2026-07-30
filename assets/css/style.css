@@ -2,17 +2,20 @@
     --primary: #0b3c5d;
     --primary-deep: #082d46;
     --navy: #082d46;
-    --sky: #2e9de0;
+    --sky: #1ab5f1;
     --sky-deep: #0ea5e9;
     --secondary: #ffffff;
-    --accent: #2d9cdb;
+    --accent: #1ab5f1;
     --accent-gold: #f2c94c;
     --text: #1c2733;
     --muted: #637184;
     --surface: #f4f8fc;
     --card-radius: 14px;
+    --card-radius-lg: 22px;
     --card-shadow: 0 8px 22px rgba(8, 45, 70, .08);
     --card-shadow-hover: 0 14px 28px rgba(8, 45, 70, .16);
+    --sky-soft: #e6f6fd;
+    --sky-glow: rgba(26, 181, 241, .25);
 }
 
 html { scroll-behavior: smooth; }
@@ -37,7 +40,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     z-index: 1030;
 }
 
-#home, #about, #programs, #teachers, #portal, #news, #admissions, #contact {
+#home, #about, #achievements, #programs, #teachers, #portal, #news, #admissions, #contact {
     scroll-margin-top: 118px;
 }
 
@@ -110,6 +113,99 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
 .hero-bg-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.03); }
 .hero-overlay { position: absolute; inset: 0; background: linear-gradient(120deg, rgba(8, 45, 70, .84), rgba(11, 60, 93, .58)); }
 .hero-content { position: relative; z-index: 2; animation: fadeInUp .9s ease; }
+.hero-section::after {
+    content: "";
+    position: absolute;
+    top: -100px;
+    right: -100px;
+    width: 400px;
+    height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--sky) 0%, transparent 70%);
+    opacity: .15;
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* =========================================
+   About (banner + leader message + mission/vision)
+========================================= */
+.about-banner {
+    background: linear-gradient(135deg, var(--navy), var(--primary));
+    padding: 4rem 0 4.5rem;
+    position: relative;
+    overflow: hidden;
+}
+.about-banner::before,
+.about-banner::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.about-banner::before { width: 320px; height: 320px; top: -140px; right: -60px; }
+.about-banner::after { width: 200px; height: 200px; bottom: -100px; right: 140px; border-color: rgba(242, 201, 76, .18); }
+.about-banner-title {
+    color: #fff;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 800;
+    margin-bottom: .85rem;
+}
+.about-banner-body {
+    color: rgba(255, 255, 255, .82);
+    font-size: 1.05rem;
+    max-width: 640px;
+    margin-bottom: 0;
+}
+
+.leader-message-card {
+    background: var(--surface);
+    border-radius: var(--card-radius-lg);
+    padding: 2rem;
+    margin-top: -3.5rem;
+    position: relative;
+    z-index: 2;
+    box-shadow: var(--card-shadow);
+}
+.leader-photo {
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    border: 4px solid #fff;
+    box-shadow: var(--card-shadow);
+}
+.leader-title-text { color: var(--sky-deep); font-weight: 600; font-style: italic; }
+
+.about-block-title {
+    font-weight: 700;
+    font-size: 1.3rem;
+    color: var(--primary);
+    margin-bottom: .6rem;
+}
+
+/* =========================================
+   Standalone detail pages (news/department/staff/testimonial-details.php)
+========================================= */
+.page-content-offset { padding-top: 118px; }
+.back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    color: rgba(255, 255, 255, .85);
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+    margin-bottom: 1.25rem;
+}
+.back-link:hover { color: #fff; text-decoration: underline; }
+.detail-body {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: var(--text);
+}
 
 /* =========================================
    Buttons
@@ -124,13 +220,52 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
    Shared section / card styling
 ========================================= */
 .section-surface { background: var(--surface); }
-.campus-list li { margin-bottom: .6rem; color: var(--muted); }
-.campus-list i { color: var(--accent); margin-right: .35rem; }
+
+#about { position: relative; overflow: hidden; }
+#about::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 160px;
+    height: 160px;
+    background-image: radial-gradient(circle, var(--sky) 1.5px, transparent 1.5px);
+    background-size: 16px 16px;
+    opacity: .08;
+    pointer-events: none;
+    z-index: 0;
+}
+
+#programs { position: relative; overflow: hidden; }
+#programs .container { position: relative; z-index: 1; }
+#programs::after {
+    content: "";
+    position: absolute;
+    bottom: -60px;
+    right: -60px;
+    width: 320px;
+    height: 320px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath fill='%23e6f6fd' d='M45.3,-58.6C58.5,-49.6,68.6,-34.6,72.4,-18C76.1,-1.3,73.5,17,64.8,31.5C56.1,46,41.3,56.7,24.8,63.6C8.3,70.6,-9.9,73.8,-25.9,68.8C-42,63.8,-55.9,50.5,-64.5,34.3C-73.1,18.1,-76.4,-1,-71.4,-17.7C-66.5,-34.5,-53.3,-48.8,-38.2,-57.6C-23.1,-66.4,-11.6,-69.6,3.2,-73.6C18,-77.6,36,-67.6,45.3,-58.6Z' transform='translate(100 100)'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
+    opacity: .6;
+    pointer-events: none;
+    z-index: 0;
+}
 
 .card {
     border-radius: var(--card-radius) !important;
     box-shadow: var(--card-shadow) !important;
     overflow: hidden;
+}
+
+.dept-card,
+.news-card,
+.staff-card,
+.testimonial-card,
+.about-card,
+.achievement-card {
+    border-left: 4px solid var(--sky) !important;
 }
 
 .dept-card,
@@ -151,9 +286,80 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     box-shadow: var(--card-shadow-hover) !important;
 }
 
+.section-eyebrow {
+    display: inline-block;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--sky-deep);
+    background: var(--sky-soft);
+    padding: .35rem .9rem;
+    border-radius: 999px;
+    margin-bottom: .75rem;
+}
+
+.achievement-card {
+    border-radius: var(--card-radius-lg);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+.achievement-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--card-shadow-hover) !important;
+}
+.achievement-card .dept-icon-badge {
+    width: 64px;
+    height: 64px;
+}
+.achievement-card .dept-icon-badge i {
+    font-size: 1.5rem;
+}
+.achievement-card:hover .dept-icon-badge {
+    transform: scale(1.08) rotate(-4deg);
+}
+
+.dashboard-stat-link {
+    transition: transform .2s ease, box-shadow .2s ease;
+    cursor: pointer;
+}
+.dashboard-stat-link:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover) !important;
+}
+
 .dept-image { width: 100%; height: 180px; object-fit: cover; }
 .department-list { padding-left: 1rem; font-size: .92rem; }
 .department-list li { margin-bottom: .35rem; color: #42566d; }
+
+.dept-card,
+.staff-card {
+    border-radius: var(--card-radius-lg) !important;
+    overflow: hidden;
+}
+.dept-icon-badge {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sky), var(--sky-deep));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .3s ease;
+}
+.dept-icon-badge i { color: #fff; font-size: 1.75rem; }
+.dept-card:hover .dept-icon-badge { transform: scale(1.08) rotate(-4deg); }
+.dept-card:hover { transform: translateY(-8px); }
+.dept-name {
+    font-family: "Poppins", "Montserrat", sans-serif;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+.accent-line {
+    width: 30px;
+    height: 3px;
+    background: var(--accent-gold);
+    border-radius: 999px;
+}
 
 .portal-box {
     border-radius: 20px;
@@ -174,7 +380,33 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
 }
 .news-card:hover .news-content { -webkit-line-clamp: unset; max-height: none; color: #2f3f52; }
 
-.staff-photo { width: 100%; height: 240px; object-fit: cover; }
+.staff-photo-wrap { position: relative; overflow: hidden; }
+.staff-photo { width: 100%; height: 240px; object-fit: cover; transition: transform .5s ease; }
+.staff-card:hover .staff-photo { transform: scale(1.06); }
+.staff-photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8, 45, 70, .75), transparent 60%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-bottom: 1rem;
+    color: #fff;
+    opacity: 0;
+    transition: opacity .3s ease;
+}
+.staff-photo-overlay i { font-size: 1.3rem; margin-bottom: .25rem; }
+.staff-photo-overlay span { font-size: .8rem; font-weight: 600; letter-spacing: .3px; }
+.staff-card:hover .staff-photo-overlay { opacity: 1; }
+.staff-name {
+    font-family: "Poppins", "Montserrat", sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--primary);
+}
+.staff-role { font-style: italic; }
+.staff-card:hover { box-shadow: 0 8px 24px var(--sky-glow) !important; }
 
 .testimonial-image { width: 100%; height: 260px; object-fit: cover; }
 .testimonial-card p { color: var(--muted); }
@@ -216,8 +448,16 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
 /* =========================================
    Animations
 ========================================= */
-.reveal-on-scroll { opacity: 0; transform: translateY(26px); transition: all .7s ease; }
-.reveal-on-scroll.active { opacity: 1; transform: translateY(0); }
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(26px);
+    transition: opacity .7s ease, transform .7s ease;
+}
+.reveal-on-scroll.reveal-up { transform: translateY(26px); }
+.reveal-on-scroll.reveal-left { transform: translateX(-40px); }
+.reveal-on-scroll.reveal-right { transform: translateX(40px); }
+.reveal-on-scroll.reveal-zoom { transform: scale(.92); }
+.reveal-on-scroll.active { opacity: 1; transform: none; }
 
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(24px); }

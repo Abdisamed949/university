@@ -16,15 +16,15 @@
         <div class="top-infobar">
             <div class="container">
                 <div class="infobar-left">
-                    <span class="infobar-item"><i class="bi bi-geo-alt-fill"></i> Garowe, Puntland, Somalia</span>
-                    <span class="infobar-item"><i class="bi bi-envelope-fill"></i> <a href="mailto:info@admasuniversity.edu.so">info@admasuniversity.edu.so</a></span>
-                    <span class="infobar-item"><i class="bi bi-telephone-fill"></i> <a href="tel:+252907394611">+252 90 739 4611</a></span>
+                    <span class="infobar-item"><i class="bi bi-geo-alt-fill"></i> <span id="topAddress">Garowe, Puntland, Somalia</span></span>
+                    <span class="infobar-item"><i class="bi bi-envelope-fill"></i> <a id="topEmail" href="mailto:info@admasuniversity.edu.so">info@admasuniversity.edu.so</a></span>
+                    <span class="infobar-item"><i class="bi bi-telephone-fill"></i> <a id="topPhone" href="tel:+252907394611">+252 90 739 4611</a></span>
                 </div>
                 <div class="infobar-right">
                     <div class="social-links">
-                        <a href="https://www.facebook.com/admaspuntland" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                        <a href="#" target="_blank" rel="noopener" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
-                        <a href="#" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a id="topFacebook" href="https://www.facebook.com/admaspuntland" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a id="topTwitter" href="#" target="_blank" rel="noopener" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                        <a id="topInstagram" href="#" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                     </div>
                 </div>
             </div>
@@ -42,11 +42,12 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#programs">Departments</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#programs">Faculty</a></li>
                         <li class="nav-item"><a class="nav-link" href="#teachers">Teachers</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#testimonials">Testimonials</a></li>
                         <li class="nav-item"><a class="nav-link" href="student-portal.php">Student Portal</a></li>
                         <li class="nav-item"><a class="nav-link" href="#admissions">Admissions</a></li>
+                        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
                         <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
                         <li class="nav-item"><a class="nav-link" href="admin.php">Admin</a></li>
                     </ul>
@@ -63,39 +64,58 @@
             <p id="heroSubtitle" class="lead mt-3 mb-4">A modern, trusted and professional university committed to academic excellence.</p>
             <div class="d-flex justify-content-center gap-2 flex-wrap">
                 <a id="heroButton" href="#admissions" class="btn btn-accent btn-lg px-4">Apply Now</a>
-                <a href="#programs" class="btn btn-outline-light btn-lg px-4">Explore Departments</a>
+                <a href="#programs" class="btn btn-outline-light btn-lg px-4">Explore Faculty</a>
             </div>
         </div>
     </header>
 
-    <section id="about" class="py-5 bg-white">
+    <section id="achievements" class="py-5 bg-white">
         <div class="container">
-            <div class="row align-items-center g-4">
-                <div class="col-lg-6">
-                    <h2 id="aboutMainTitle" class="section-title">About Admas University</h2>
-                    <p id="aboutMainBody" class="text-muted">Admas University provides quality education, practical learning, and leadership development.</p>
-                    <ul class="list-unstyled campus-list mb-4">
-                        <li><i class="bi bi-check2-circle"></i> Industry-relevant programs</li>
-                        <li><i class="bi bi-check2-circle"></i> Experienced faculty and mentors</li>
-                        <li><i class="bi bi-check2-circle"></i> Student-focused learning environment</li>
-                    </ul>
-                    <a href="#contact" class="btn btn-primary">Learn More</a>
+            <div class="text-center mb-5 reveal-on-scroll reveal-up">
+                <span class="section-eyebrow">Our Milestones</span>
+                <h2 class="section-title">School Achievements</h2>
+                <p class="text-muted mb-0">Two decades of academic excellence, recognition, and growth in Puntland and beyond.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll reveal-up">
+                    <div class="card achievement-card border-0 shadow-sm h-100 text-center p-4">
+                        <div class="dept-icon-badge mx-auto mb-3"><i class="bi bi-patch-check-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Ministry Accredited</h5>
+                        <p class="text-muted small mb-0">Officially recognized and accredited by the Ministry of Education, Puntland State.</p>
+                    </div>
                 </div>
-                <div class="col-lg-6">
-                    <img src="assets/images/president-abdinur-about.png" id="leaderImage" class="img-fluid rounded-4 shadow-sm w-100" style="max-height: 420px; object-fit: cover;" alt="Admas leadership" />
+                <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll reveal-up">
+                    <div class="card achievement-card border-0 shadow-sm h-100 text-center p-4">
+                        <div class="dept-icon-badge mx-auto mb-3"><i class="bi bi-trophy-fill"></i></div>
+                        <h5 class="fw-bold mb-2">20 Years of Excellence</h5>
+                        <p class="text-muted small mb-0">Two decades of consistent academic growth and community trust.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll reveal-up">
+                    <div class="card achievement-card border-0 shadow-sm h-100 text-center p-4">
+                        <div class="dept-icon-badge mx-auto mb-3"><i class="bi bi-mortarboard-fill"></i></div>
+                        <h5 class="fw-bold mb-2">500+ Graduates</h5>
+                        <p class="text-muted small mb-0">Alumni working across government, private, and NGO sectors nationwide.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll reveal-up">
+                    <div class="card achievement-card border-0 shadow-sm h-100 text-center p-4">
+                        <div class="dept-icon-badge mx-auto mb-3"><i class="bi bi-star-fill"></i></div>
+                        <h5 class="fw-bold mb-2">Regional Recognition</h5>
+                        <p class="text-muted small mb-0">Awarded for excellence in teaching quality and student support services.</p>
+                    </div>
                 </div>
             </div>
-            <div class="row g-4 mt-1" id="aboutDynamicContainer"></div>
         </div>
     </section>
 
     <section id="programs" class="py-5 section-surface">
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="section-title">Departments</h2>
+                <h2 class="section-title">Faculty</h2>
             </div>
             <div class="row g-4" id="departmentsContainer">
-                <div class="col-12"><div class="alert alert-secondary mb-0">No departments yet.</div></div>
+                <div class="col-12"><div class="alert alert-secondary mb-0">No faculty yet.</div></div>
             </div>
         </div>
     </section>
@@ -141,6 +161,60 @@
         </div>
     </section>
 
+    <section id="about" class="about-section-modern">
+        <div class="about-banner">
+            <div class="container position-relative">
+                <div class="row">
+                    <div class="col-lg-8 reveal-on-scroll reveal-up">
+                        <h2 id="aboutMainTitle" class="about-banner-title">About Admas University</h2>
+                        <p id="aboutMainBody" class="about-banner-body">A modern, trusted and professional university in Garowe, Puntland, built on quality education, practical learning, and leadership development.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container py-5">
+            <div class="leader-message-card reveal-on-scroll reveal-up">
+                <div class="row g-4 align-items-center">
+                    <div class="col-md-3 text-center">
+                        <img src="assets/images/events/president-abdinur.png" id="leaderImage" class="leader-photo" alt="Admas University leadership" />
+                    </div>
+                    <div class="col-md-9">
+                        <span class="section-eyebrow">Message From Our Leadership</span>
+                        <h5 id="leaderName" class="fw-bold mb-1">Abdinur Mohamed Aadan</h5>
+                        <p id="leaderTitle" class="leader-title-text mb-2">Madaxweynaha Guud ee Jaamacadda</p>
+                        <p id="leaderBio" class="text-muted mb-0">Welcome to Admas University, where we are committed to shaping capable, principled leaders through quality education and a supportive campus community.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-5 mt-2">
+                <div class="col-md-6 reveal-on-scroll reveal-up">
+                    <span class="accent-line d-block mb-3"></span>
+                    <h4 class="about-block-title">Our Mission</h4>
+                    <p class="text-muted">Deliver quality, practical, and industry-relevant education that builds capable leaders for Puntland and the wider region.</p>
+                </div>
+                <div class="col-md-6 reveal-on-scroll reveal-up">
+                    <span class="accent-line d-block mb-3"></span>
+                    <h4 class="about-block-title">Our Vision</h4>
+                    <p class="text-muted">To be the leading university in Puntland for academic excellence, research, and innovation.</p>
+                </div>
+                <div class="col-md-6 reveal-on-scroll reveal-up">
+                    <span class="accent-line d-block mb-3"></span>
+                    <h4 class="about-block-title">Core Values</h4>
+                    <p class="text-muted">Integrity, excellence, community service, and lifelong learning guide everything we do.</p>
+                </div>
+                <div class="col-md-6 reveal-on-scroll reveal-up">
+                    <span class="accent-line d-block mb-3"></span>
+                    <h4 class="about-block-title">Accreditation & Quality</h4>
+                    <p class="text-muted">Recognized programs backed by rigorous quality assurance standards and experienced faculty.</p>
+                </div>
+            </div>
+
+            <div class="row g-4 mt-1" id="aboutDynamicContainer"></div>
+        </div>
+    </section>
+
     <section id="contact" class="py-5 bg-white">
         <div class="container">
             <div class="text-center mb-4"><h2 class="section-title">Contact Us</h2></div>
@@ -156,59 +230,28 @@
             <div class="row g-4">
                 <div class="col-md-4">
                     <h6>Admas University</h6>
-                    <p class="text-white-50 small">A modern, trusted and professional university committed to academic excellence, based in Garowe, the capital of Puntland State, Somalia.</p>
+                    <p class="text-white-50 small" id="footerAboutText">A modern, trusted and professional university committed to academic excellence, based in Garowe, the capital of Puntland State, Somalia.</p>
                 </div>
                 <div class="col-md-4">
                     <h6>Contact & Location</h6>
-                    <div class="footer-contact-item"><i class="bi bi-geo-alt-fill"></i> <span>Garowe Main Campus, Garowe, Puntland, Somalia</span></div>
-                    <div class="footer-contact-item"><i class="bi bi-envelope-fill"></i> <a href="mailto:info@admasuniversity.edu.so">info@admasuniversity.edu.so</a></div>
-                    <div class="footer-contact-item"><i class="bi bi-telephone-fill"></i> <a href="tel:+252907394611">+252 90 739 4611</a></div>
+                    <div class="footer-contact-item"><i class="bi bi-geo-alt-fill"></i> <span id="footerAddress">Garowe Main Campus, Garowe, Puntland, Somalia</span></div>
+                    <div class="footer-contact-item"><i class="bi bi-envelope-fill"></i> <a id="footerEmail" href="mailto:info@admasuniversity.edu.so">info@admasuniversity.edu.so</a></div>
+                    <div class="footer-contact-item"><i class="bi bi-telephone-fill"></i> <a id="footerPhone" href="tel:+252907394611">+252 90 739 4611</a></div>
                 </div>
                 <div class="col-md-4">
                     <h6>Follow Us</h6>
                     <p class="text-white-50 small mb-2">Stay connected for the latest campus news and announcements.</p>
                     <div class="social-links">
-                        <a href="https://www.facebook.com/admaspuntland" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
-                        <a href="#" target="_blank" rel="noopener" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
-                        <a href="#" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
+                        <a id="footerFacebook" href="https://www.facebook.com/admaspuntland" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                        <a id="footerTwitter" href="#" target="_blank" rel="noopener" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                        <a id="footerInstagram" href="#" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                     </div>
                 </div>
             </div>
             <hr class="my-4" />
-            <small class="d-block text-white-50 text-center">&copy; 2026 Admas University. All rights reserved.</small>
+            <small class="d-block text-white-50 text-center" id="footerCopyright">&copy; 2026 Admas University. All rights reserved.</small>
         </div>
     </footer>
-
-    <div class="modal fade" id="newsModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="newsModalTitle">News Details</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <img id="newsModalImage" class="img-fluid rounded mb-3 d-none" alt="News image" />
-                    <p id="newsModalDate" class="text-muted small mb-2"></p>
-                    <p id="newsModalBody" class="mb-0"></p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="staffModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-md modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="staffModalTitle">Teacher / Staff</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <img id="staffModalImage" class="img-fluid rounded mb-3 d-none" alt="Staff image" />
-                    <p id="staffModalRole" class="mb-0 text-muted"></p>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <div class="modal fade" id="aboutModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
@@ -221,22 +264,6 @@
                     <img id="aboutModalImage" class="img-fluid rounded mb-3 d-none" alt="About image" />
                     <p id="aboutModalDate" class="text-muted small mb-2"></p>
                     <p id="aboutModalBody" class="mb-0"></p>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="testimonialModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-md modal-dialog-scrollable">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="testimonialModalTitle">Senior Student</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <img id="testimonialModalImage" class="img-fluid rounded mb-3 d-none" alt="Student image" />
-                    <p id="testimonialModalRank" class="text-muted mb-2"></p>
-                    <p id="testimonialModalBody" class="mb-0"></p>
                 </div>
             </div>
         </div>

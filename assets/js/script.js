@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const navbar = document.querySelector(".main-navbar");
     const siteHeader = document.querySelector(".site-header-fixed");
     // NOTE: reveal-on-scroll elements can be added dynamically (departments),
-    // so we query them inside revealOnScroll instead of caching once.
+    // so observeRevealElements() is re-run after they're injected.
     const contactForm = document.getElementById("contactForm");
     const admissionsSection = document.getElementById("admissions");
     const newsContainer = document.getElementById("newsContainer");
@@ -23,16 +23,24 @@ document.addEventListener("DOMContentLoaded", function () {
     const leaderName = document.getElementById("leaderName");
     const leaderBio = document.getElementById("leaderBio");
     const leaderImage = document.getElementById("leaderImage");
-    const newsModalEl = document.getElementById("newsModal");
-    const staffModalEl = document.getElementById("staffModal");
+    const topAddress = document.getElementById("topAddress");
+    const topEmail = document.getElementById("topEmail");
+    const topPhone = document.getElementById("topPhone");
+    const topFacebook = document.getElementById("topFacebook");
+    const topTwitter = document.getElementById("topTwitter");
+    const topInstagram = document.getElementById("topInstagram");
+    const footerAboutText = document.getElementById("footerAboutText");
+    const footerAddress = document.getElementById("footerAddress");
+    const footerEmail = document.getElementById("footerEmail");
+    const footerPhone = document.getElementById("footerPhone");
+    const footerFacebook = document.getElementById("footerFacebook");
+    const footerTwitter = document.getElementById("footerTwitter");
+    const footerInstagram = document.getElementById("footerInstagram");
+    const footerCopyright = document.getElementById("footerCopyright");
     const aboutModalEl = document.getElementById("aboutModal");
-    const testimonialModalEl = document.getElementById("testimonialModal");
     const bs = window.bootstrap;
     const canUseModal = !!(bs && bs.Modal);
-    const newsModal = canUseModal && newsModalEl ? new bs.Modal(newsModalEl) : null;
-    const staffModal = canUseModal && staffModalEl ? new bs.Modal(staffModalEl) : null;
     const aboutModal = canUseModal && aboutModalEl ? new bs.Modal(aboutModalEl) : null;
-    const testimonialModal = canUseModal && testimonialModalEl ? new bs.Modal(testimonialModalEl) : null;
 
     const escapeHtml = (value) =>
         String(value ?? "")
@@ -51,14 +59,22 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Reveal course cards when they come into viewport.
-    function revealOnScroll() {
-        const triggerBottom = window.innerHeight * 0.9;
-        document.querySelectorAll(".reveal-on-scroll").forEach((item) => {
-            const itemTop = item.getBoundingClientRect().top;
-            if (itemTop < triggerBottom) {
-                item.classList.add("active");
-            }
+    // Reveal elements (fade/slide/zoom variants) as they enter the viewport.
+    const revealObserver = new IntersectionObserver(
+        (entries, observer) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("active");
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        { threshold: 0.15, rootMargin: "0px 0px -60px 0px" }
+    );
+
+    function observeRevealElements() {
+        document.querySelectorAll(".reveal-on-scroll:not(.active)").forEach((item) => {
+            revealObserver.observe(item);
         });
     }
 
@@ -82,7 +98,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     window.addEventListener("scroll", handleNavbarScroll);
-    window.addEventListener("scroll", revealOnScroll);
     window.addEventListener("scroll", handleScrollSpy);
 
     // Show feedback alert after PHP redirects with status query param.
@@ -154,19 +169,21 @@ document.addEventListener("DOMContentLoaded", function () {
                     const imageHtml = item.image_path
                         ? `<img src="${escapeHtml(item.image_path)}" class="card-img-top news-image" alt="${escapeHtml(item.title)}">`
                         : "";
+                    const detailUrl = item.id
+                        ? `news-details.php?id=${encodeURIComponent(item.id)}`
+                        : item.post_url || "";
+                    const isExternal = !item.id && !!item.post_url;
                     return `
                         <div class="col-12 col-md-6 col-lg-4">
                             <div class="card border-0 shadow-sm h-100 news-card" role="button"
-                                data-news-title="${escapeHtml(item.title)}"
-                                data-news-date="${escapeHtml(item.created_at)}"
-                                data-news-body="${escapeHtml(item.body)}"
-                                data-news-image="${escapeHtml(item.image_path || "")}"
+                                data-news-id="${escapeHtml(item.id || "")}"
                                 data-news-url="${escapeHtml(item.post_url || "")}">
                                 ${imageHtml}
                                 <div class="card-body">
                                     <h5 class="card-title">${escapeHtml(item.title)}</h5>
                                     <p class="text-muted small mb-2">${escapeHtml(item.created_at)}</p>
-                                    <p class="card-text mb-0 news-content">${escapeHtml(item.body)}</p>
+                                    <p class="card-text mb-2 news-content">${escapeHtml(item.body)}</p>
+                                    ${detailUrl ? `<a href="${escapeHtml(detailUrl)}" class="btn btn-sm btn-outline-primary fw-semibold"${isExternal ? ` target="_blank" rel="noopener"` : ""}>See More</a>` : ""}
                                 </div>
                             </div>
                         </div>
@@ -207,6 +224,44 @@ document.addEventListener("DOMContentLoaded", function () {
             if (leaderTitle && settings.leader_title) leaderTitle.textContent = settings.leader_title;
             if (leaderBio && settings.leader_bio) leaderBio.textContent = settings.leader_bio;
             if (leaderImage && settings.leader_image_path) leaderImage.setAttribute("src", settings.leader_image_path);
+
+            if (topAddress && settings.contact_address) topAddress.textContent = settings.contact_address;
+            if (footerAddress && settings.contact_address) footerAddress.textContent = settings.contact_address;
+            if (settings.contact_email) {
+                if (topEmail) {
+                    topEmail.textContent = settings.contact_email;
+                    topEmail.setAttribute("href", `mailto:${settings.contact_email}`);
+                }
+                if (footerEmail) {
+                    footerEmail.textContent = settings.contact_email;
+                    footerEmail.setAttribute("href", `mailto:${settings.contact_email}`);
+                }
+            }
+            if (settings.contact_phone) {
+                const telHref = `tel:${settings.contact_phone.replace(/[^+\d]/g, "")}`;
+                if (topPhone) {
+                    topPhone.textContent = settings.contact_phone;
+                    topPhone.setAttribute("href", telHref);
+                }
+                if (footerPhone) {
+                    footerPhone.textContent = settings.contact_phone;
+                    footerPhone.setAttribute("href", telHref);
+                }
+            }
+            if (settings.social_facebook) {
+                if (topFacebook) topFacebook.setAttribute("href", settings.social_facebook);
+                if (footerFacebook) footerFacebook.setAttribute("href", settings.social_facebook);
+            }
+            if (settings.social_twitter) {
+                if (topTwitter) topTwitter.setAttribute("href", settings.social_twitter);
+                if (footerTwitter) footerTwitter.setAttribute("href", settings.social_twitter);
+            }
+            if (settings.social_instagram) {
+                if (topInstagram) topInstagram.setAttribute("href", settings.social_instagram);
+                if (footerInstagram) footerInstagram.setAttribute("href", settings.social_instagram);
+            }
+            if (footerAboutText && settings.footer_about_text) footerAboutText.textContent = settings.footer_about_text;
+            if (footerCopyright && settings.footer_copyright_text) footerCopyright.innerHTML = settings.footer_copyright_text;
         } catch (e) {
             // keep defaults on fetch error
         }
@@ -328,15 +383,13 @@ document.addEventListener("DOMContentLoaded", function () {
                     return `
                         <div class="col-12 col-md-6 col-lg-3">
                             <div class="card border-0 shadow-sm h-100 testimonial-card" role="button"
-                                data-testimonial-name="${escapeHtml(item.student_name)}"
-                                data-testimonial-rank="${escapeHtml(item.rank_text || "")}"
-                                data-testimonial-body="${escapeHtml(item.testimonial_text)}"
-                                data-testimonial-image="${escapeHtml(item.image_path || "")}">
+                                data-testimonial-id="${escapeHtml(item.id)}">
                                 ${imageHtml}
                                 <div class="card-body p-4">
                                     <h6 class="mb-1 fw-bold">${escapeHtml(item.student_name)}</h6>
                                     <small class="text-muted d-block mb-2">${escapeHtml(item.rank_text || "")}</small>
-                                    <p class="mb-0">${escapeHtml(item.testimonial_text)}</p>
+                                    <p class="mb-2">${escapeHtml(item.testimonial_text)}</p>
+                                    <a href="testimonial-details.php?id=${encodeURIComponent(item.id)}" class="btn btn-sm btn-outline-primary fw-semibold">See More</a>
                                 </div>
                             </div>
                         </div>
@@ -369,18 +422,24 @@ document.addEventListener("DOMContentLoaded", function () {
             staffContainer.innerHTML = items
                 .map((item) => {
                     const imageHtml = item.image_path
-                        ? `<img src="${escapeHtml(item.image_path)}" class="card-img-top staff-photo" alt="${escapeHtml(item.full_name)}">`
+                        ? `<img src="${escapeHtml(item.image_path)}" class="staff-photo" alt="${escapeHtml(item.full_name)}">`
                         : "";
                     return `
                         <div class="col-12 col-md-6 col-lg-3">
                             <div class="card border-0 shadow-sm h-100 staff-card" role="button"
-                                data-staff-name="${escapeHtml(item.full_name)}"
-                                data-staff-role="${escapeHtml(item.specialization)}"
-                                data-staff-image="${escapeHtml(item.image_path || "")}">
-                                ${imageHtml}
+                                data-staff-id="${escapeHtml(item.id)}">
+                                <div class="staff-photo-wrap">
+                                    ${imageHtml}
+                                    <div class="staff-photo-overlay">
+                                        <i class="bi bi-person-lines-fill"></i>
+                                        <span>View Profile</span>
+                                    </div>
+                                </div>
                                 <div class="card-body p-3">
-                                    <h6 class="mb-1 fw-bold">${escapeHtml(item.full_name)}</h6>
-                                    <small class="text-muted">${escapeHtml(item.specialization)}</small>
+                                    <h6 class="staff-name mb-1">${escapeHtml(item.full_name)}</h6>
+                                    <div class="accent-line mb-2"></div>
+                                    <small class="staff-role text-muted d-block mb-2">${escapeHtml(item.specialization)}</small>
+                                    <a href="staff-details.php?id=${encodeURIComponent(item.id)}" class="btn btn-sm btn-outline-primary fw-semibold">See More</a>
                                 </div>
                             </div>
                         </div>
@@ -406,32 +465,25 @@ document.addEventListener("DOMContentLoaded", function () {
             const items = await response.json();
             if (!Array.isArray(items) || items.length === 0) {
                 departmentsContainer.innerHTML = `
-                    <div class="col-12"><div class="alert alert-secondary mb-0">No departments yet.</div></div>
+                    <div class="col-12"><div class="alert alert-secondary mb-0">No faculty yet.</div></div>
                 `;
                 return;
             }
             departmentsContainer.innerHTML = items
                 .map((item) => {
-                    const icon = item.icon_class ? `<i class="${escapeHtml(item.icon_class)} fs-1 mb-3 d-block"></i>` : `<i class="bi bi-building fs-1 mb-3 d-block"></i>`;
+                    const icon = item.icon_class ? `<i class="${escapeHtml(item.icon_class)}"></i>` : `<i class="bi bi-building"></i>`;
                     const imageHtml = item.image_path ? `<img src="${escapeHtml(item.image_path)}" class="card-img-top dept-image" alt="${escapeHtml(item.name)}">` : "";
-                    const faculties = Array.isArray(item.faculties) ? item.faculties : [];
-                    const listHtml = faculties.length
-                        ? `<ul class="department-list mb-0">${faculties.map((f) => `<li>${escapeHtml(f)}</li>`).join("")}</ul>`
-                        : `<div class="text-muted small">No faculties added yet.</div>`;
-                    const collapseId = `dept_${escapeHtml(item.id)}`;
                     return `
                         <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll">
-                            <div class="dept-card card border-0 shadow-sm h-100">
+                            <div class="dept-card card border-0 shadow-sm h-100" role="button" data-dept-id="${escapeHtml(item.id)}">
                                 ${imageHtml}
                                 <div class="card-body text-center p-4">
-                                    ${item.image_path ? "" : icon}
-                                    <h5 class="fw-bold mb-2">${escapeHtml(item.name)}</h5>
-                                    <button class="btn btn-outline-primary btn-sm fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#${collapseId}">
-                                        View Faculties
-                                    </button>
-                                    <div class="collapse mt-3 text-start" id="${collapseId}">
-                                        ${listHtml}
-                                    </div>
+                                    ${item.image_path ? "" : `<div class="dept-icon-badge mx-auto mb-3">${icon}</div>`}
+                                    <h5 class="dept-name mb-2">${escapeHtml(item.name)}</h5>
+                                    <div class="accent-line mx-auto mb-3"></div>
+                                    <a href="department-details.php?id=${encodeURIComponent(item.id)}" class="btn btn-outline-primary btn-sm fw-semibold">
+                                        See More
+                                    </a>
                                 </div>
                             </div>
                         </div>
@@ -439,17 +491,17 @@ document.addEventListener("DOMContentLoaded", function () {
                 })
                 .join("");
             // Ensure newly injected cards can reveal
-            revealOnScroll();
+            observeRevealElements();
         } catch (e) {
             departmentsContainer.innerHTML = `
-                <div class="col-12"><div class="alert alert-danger mb-0">Unable to load departments now.</div></div>
+                <div class="col-12"><div class="alert alert-danger mb-0">Unable to load faculty now.</div></div>
             `;
         }
     }
 
     // Trigger once on initial page load.
     handleNavbarScroll();
-    revealOnScroll();
+    observeRevealElements();
     handleScrollSpy();
     loadNews();
     loadHomeSettings();
@@ -460,42 +512,43 @@ document.addEventListener("DOMContentLoaded", function () {
     loadDepartments();
 
     document.addEventListener("click", (event) => {
+        // Whole-card click navigates to the detail page; explicit "See More"
+        // links inside the card handle their own navigation (native <a> behavior:
+        // middle-click / ctrl-click / right-click "open in new tab" all work).
         const newsCard = event.target.closest(".news-card");
-        if (newsCard && newsModal) {
-            const title = newsCard.getAttribute("data-news-title") || "News";
-            const date = newsCard.getAttribute("data-news-date") || "";
-            const body = newsCard.getAttribute("data-news-body") || "";
-            const image = newsCard.getAttribute("data-news-image") || "";
-
-            document.getElementById("newsModalTitle").textContent = title;
-            document.getElementById("newsModalDate").textContent = date;
-            document.getElementById("newsModalBody").textContent = body;
-            const imgEl = document.getElementById("newsModalImage");
-            if (image) {
-                imgEl.src = image;
-                imgEl.classList.remove("d-none");
-            } else {
-                imgEl.classList.add("d-none");
+        if (newsCard) {
+            if (event.target.closest("a")) return;
+            const id = newsCard.getAttribute("data-news-id");
+            const url = newsCard.getAttribute("data-news-url");
+            if (id) {
+                window.location.href = `news-details.php?id=${encodeURIComponent(id)}`;
+            } else if (url) {
+                window.open(url, "_blank", "noopener");
             }
-            newsModal.show();
             return;
         }
 
         const staffCard = event.target.closest(".staff-card");
-        if (staffCard && staffModal) {
-            const name = staffCard.getAttribute("data-staff-name") || "Teacher / Staff";
-            const role = staffCard.getAttribute("data-staff-role") || "";
-            const image = staffCard.getAttribute("data-staff-image") || "";
-            document.getElementById("staffModalTitle").textContent = name;
-            document.getElementById("staffModalRole").textContent = role;
-            const imgEl = document.getElementById("staffModalImage");
-            if (image) {
-                imgEl.src = image;
-                imgEl.classList.remove("d-none");
-            } else {
-                imgEl.classList.add("d-none");
-            }
-            staffModal.show();
+        if (staffCard) {
+            if (event.target.closest("a")) return;
+            const id = staffCard.getAttribute("data-staff-id");
+            if (id) window.location.href = `staff-details.php?id=${encodeURIComponent(id)}`;
+            return;
+        }
+
+        const deptCard = event.target.closest(".dept-card");
+        if (deptCard) {
+            if (event.target.closest("a")) return;
+            const id = deptCard.getAttribute("data-dept-id");
+            if (id) window.location.href = `department-details.php?id=${encodeURIComponent(id)}`;
+            return;
+        }
+
+        const testimonialCard = event.target.closest(".testimonial-card");
+        if (testimonialCard) {
+            if (event.target.closest("a")) return;
+            const id = testimonialCard.getAttribute("data-testimonial-id");
+            if (id) window.location.href = `testimonial-details.php?id=${encodeURIComponent(id)}`;
             return;
         }
 
@@ -519,27 +572,5 @@ document.addEventListener("DOMContentLoaded", function () {
             aboutModal.show();
             return;
         }
-
-        const testimonialCard = event.target.closest(".testimonial-card");
-        if (testimonialCard && testimonialModal) {
-            const name = testimonialCard.getAttribute("data-testimonial-name") || "Senior Student";
-            const rank = testimonialCard.getAttribute("data-testimonial-rank") || "";
-            const body = testimonialCard.getAttribute("data-testimonial-body") || "";
-            const image = testimonialCard.getAttribute("data-testimonial-image") || "";
-            document.getElementById("testimonialModalTitle").textContent = name;
-            document.getElementById("testimonialModalRank").textContent = rank;
-            document.getElementById("testimonialModalBody").textContent = body;
-            const imgEl = document.getElementById("testimonialModalImage");
-            if (image) {
-                imgEl.src = image;
-                imgEl.classList.remove("d-none");
-            } else {
-                imgEl.classList.add("d-none");
-            }
-            testimonialModal.show();
-            return;
-        }
-
-        // departments use collapse, no modal here
     });
 });

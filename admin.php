@@ -132,8 +132,25 @@ $conn->query("CREATE TABLE IF NOT EXISTS home_settings (
     leader_title VARCHAR(255) DEFAULT NULL,
     leader_bio TEXT DEFAULT NULL,
     leader_image_path VARCHAR(255) DEFAULT NULL,
+    contact_address VARCHAR(255) DEFAULT NULL,
+    contact_email VARCHAR(255) DEFAULT NULL,
+    contact_phone VARCHAR(50) DEFAULT NULL,
+    social_facebook VARCHAR(300) DEFAULT NULL,
+    social_twitter VARCHAR(300) DEFAULT NULL,
+    social_instagram VARCHAR(300) DEFAULT NULL,
+    footer_about_text TEXT DEFAULT NULL,
+    footer_copyright_text VARCHAR(255) DEFAULT NULL,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 )");
+$conn->query("ALTER TABLE home_settings
+    ADD COLUMN IF NOT EXISTS contact_address VARCHAR(255) DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS contact_email VARCHAR(255) DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(50) DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS social_facebook VARCHAR(300) DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS social_twitter VARCHAR(300) DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS social_instagram VARCHAR(300) DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS footer_about_text TEXT DEFAULT NULL,
+    ADD COLUMN IF NOT EXISTS footer_copyright_text VARCHAR(255) DEFAULT NULL");
 
 $adminUser = "admin";
 $adminPassHash = password_hash("admin123", PASSWORD_DEFAULT);
@@ -182,8 +199,8 @@ if ($totalDepartments < 5) {
         $seedRows = [
             ["Informatics", "bi bi-pc-display-horizontal", null, "Software Engineering\nComputer Networks\nData Science\nCyber Security"],
             ["Health Science", "bi bi-heart-pulse", null, "Nursing\nPublic Health\nLaboratory\nMidwifery"],
-            ["Accounting and Finance", "bi bi-cash-coin", null, "Financial Accounting\nAuditing\nTaxation\nBanking"],
-            ["Social Science", "bi bi-people-fill", null, "Public Administration\nInternational Relations\nSociology\nDevelopment Studies"],
+            ["Business and Finance", "bi bi-cash-coin", null, "Financial Accounting\nAuditing\nTaxation\nBanking"],
+            ["Social Work", "bi bi-people-fill", null, "Public Administration\nInternational Relations\nSociology\nDevelopment Studies"],
             ["Education", "bi bi-journal-bookmark-fill", null, "English\nMathematics\nSocial Studies\nEducational Leadership"],
         ];
         foreach ($seedRows as $row) {
@@ -480,6 +497,14 @@ if ($isLoggedIn && $_SERVER["REQUEST_METHOD"] === "POST") {
         $leaderName = trim($_POST["leader_name"] ?? "");
         $leaderTitle = trim($_POST["leader_title"] ?? "");
         $leaderBio = trim($_POST["leader_bio"] ?? "");
+        $contactAddress = trim($_POST["contact_address"] ?? "");
+        $contactEmail = trim($_POST["contact_email"] ?? "");
+        $contactPhone = trim($_POST["contact_phone"] ?? "");
+        $socialFacebook = sanitizeUrl($_POST["social_facebook"] ?? null);
+        $socialTwitter = sanitizeUrl($_POST["social_twitter"] ?? null);
+        $socialInstagram = sanitizeUrl($_POST["social_instagram"] ?? null);
+        $footerAboutText = trim($_POST["footer_about_text"] ?? "");
+        $footerCopyrightText = trim($_POST["footer_copyright_text"] ?? "");
 
         $heroImagePath = uploadImage("hero_image", "branding");
         $leaderImagePath = uploadImage("leader_image", "about");
@@ -496,10 +521,10 @@ if ($isLoggedIn && $_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         if ($settingsId > 0) {
-            $stmt = $conn->prepare("UPDATE home_settings SET hero_title = ?, hero_subtitle = ?, hero_button_text = ?, hero_button_link = ?, hero_image_path = ?, about_title = ?, about_body = ?, about_video_url = ?, leader_name = ?, leader_title = ?, leader_bio = ?, leader_image_path = ? WHERE id = ?");
+            $stmt = $conn->prepare("UPDATE home_settings SET hero_title = ?, hero_subtitle = ?, hero_button_text = ?, hero_button_link = ?, hero_image_path = ?, about_title = ?, about_body = ?, about_video_url = ?, leader_name = ?, leader_title = ?, leader_bio = ?, leader_image_path = ?, contact_address = ?, contact_email = ?, contact_phone = ?, social_facebook = ?, social_twitter = ?, social_instagram = ?, footer_about_text = ?, footer_copyright_text = ? WHERE id = ?");
             if ($stmt) {
                 $stmt->bind_param(
-                    "ssssssssssssi",
+                    "ssssssssssssssssssssi",
                     $heroTitle,
                     $heroSubtitle,
                     $heroButtonText,
@@ -512,16 +537,24 @@ if ($isLoggedIn && $_SERVER["REQUEST_METHOD"] === "POST") {
                     $leaderTitle,
                     $leaderBio,
                     $leaderImagePath,
+                    $contactAddress,
+                    $contactEmail,
+                    $contactPhone,
+                    $socialFacebook,
+                    $socialTwitter,
+                    $socialInstagram,
+                    $footerAboutText,
+                    $footerCopyrightText,
                     $settingsId
                 );
                 $stmt->execute();
                 $stmt->close();
             }
         } else {
-            $stmt = $conn->prepare("INSERT INTO home_settings (hero_title, hero_subtitle, hero_button_text, hero_button_link, hero_image_path, about_title, about_body, about_video_url, leader_name, leader_title, leader_bio, leader_image_path) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+            $stmt = $conn->prepare("INSERT INTO home_settings (hero_title, hero_subtitle, hero_button_text, hero_button_link, hero_image_path, about_title, about_body, about_video_url, leader_name, leader_title, leader_bio, leader_image_path, contact_address, contact_email, contact_phone, social_facebook, social_twitter, social_instagram, footer_about_text, footer_copyright_text) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
             if ($stmt) {
                 $stmt->bind_param(
-                    "ssssssssssss",
+                    "ssssssssssssssssssss",
                     $heroTitle,
                     $heroSubtitle,
                     $heroButtonText,
@@ -533,7 +566,15 @@ if ($isLoggedIn && $_SERVER["REQUEST_METHOD"] === "POST") {
                     $leaderName,
                     $leaderTitle,
                     $leaderBio,
-                    $leaderImagePath
+                    $leaderImagePath,
+                    $contactAddress,
+                    $contactEmail,
+                    $contactPhone,
+                    $socialFacebook,
+                    $socialTwitter,
+                    $socialInstagram,
+                    $footerAboutText,
+                    $footerCopyrightText
                 );
                 $stmt->execute();
                 $stmt->close();
@@ -1295,46 +1336,46 @@ $conn->close();
 
             <div class="row g-3 mb-4">
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-3">
+                    <a href="#panel-students" class="card border-0 shadow-sm h-100 text-decoration-none text-reset d-block dashboard-stat-link"><div class="card-body text-center py-3">
                         <i class="bi bi-mortarboard-fill text-primary fs-4"></i>
                         <div class="fw-bold fs-5"><?php echo (int) $dashboardStats["students"]; ?></div>
                         <div class="small text-muted">Students</div>
-                    </div></div>
+                    </div></a>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-3">
+                    <a href="#panel-admissions" class="card border-0 shadow-sm h-100 text-decoration-none text-reset d-block dashboard-stat-link"><div class="card-body text-center py-3">
                         <i class="bi bi-journal-check text-warning fs-4"></i>
                         <div class="fw-bold fs-5"><?php echo (int) $dashboardStats["pending_admissions"]; ?></div>
                         <div class="small text-muted">Pending Admissions</div>
-                    </div></div>
+                    </div></a>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-3">
+                    <a href="#panel-staff" class="card border-0 shadow-sm h-100 text-decoration-none text-reset d-block dashboard-stat-link"><div class="card-body text-center py-3">
                         <i class="bi bi-people-fill text-info fs-4"></i>
                         <div class="fw-bold fs-5"><?php echo (int) $dashboardStats["staff"]; ?></div>
                         <div class="small text-muted">Staff</div>
-                    </div></div>
+                    </div></a>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-3">
+                    <a href="#panel-news" class="card border-0 shadow-sm h-100 text-decoration-none text-reset d-block dashboard-stat-link"><div class="card-body text-center py-3">
                         <i class="bi bi-megaphone-fill text-success fs-4"></i>
                         <div class="fw-bold fs-5"><?php echo (int) $dashboardStats["news"]; ?></div>
                         <div class="small text-muted">Published News</div>
-                    </div></div>
+                    </div></a>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-3">
+                    <a href="#panel-departments" class="card border-0 shadow-sm h-100 text-decoration-none text-reset d-block dashboard-stat-link"><div class="card-body text-center py-3">
                         <i class="bi bi-building-fill text-primary fs-4"></i>
                         <div class="fw-bold fs-5"><?php echo (int) $dashboardStats["departments"]; ?></div>
-                        <div class="small text-muted">Departments</div>
-                    </div></div>
+                        <div class="small text-muted">Faculty</div>
+                    </div></a>
                 </div>
                 <div class="col-6 col-md-4 col-lg-2">
-                    <div class="card border-0 shadow-sm h-100"><div class="card-body text-center py-3">
+                    <a href="#panel-messages" class="card border-0 shadow-sm h-100 text-decoration-none text-reset d-block dashboard-stat-link"><div class="card-body text-center py-3">
                         <i class="bi bi-envelope-fill text-danger fs-4"></i>
                         <div class="fw-bold fs-5"><?php echo (int) $dashboardStats["messages"]; ?></div>
                         <div class="small text-muted">Contact Messages</div>
-                    </div></div>
+                    </div></a>
                 </div>
             </div>
 
@@ -1350,7 +1391,7 @@ $conn->close();
                         </div>
                         <a href="#panel-home"><i class="bi bi-house-gear"></i> Home Settings</a>
                         <a href="#panel-news"><i class="bi bi-megaphone"></i> News</a>
-                        <a href="#panel-departments"><i class="bi bi-building"></i> Departments</a>
+                        <a href="#panel-departments"><i class="bi bi-building"></i> Faculty</a>
                         <a href="#panel-staff"><i class="bi bi-people"></i> Teachers/Staff</a>
                         <a href="#panel-about"><i class="bi bi-info-circle"></i> About</a>
                         <a href="#panel-events"><i class="bi bi-calendar-event"></i> Events</a>
@@ -1416,6 +1457,39 @@ $conn->close();
                                 <label class="form-label" for="leader_bio">Leader Bio</label>
                                 <textarea class="form-control" id="leader_bio" name="leader_bio" rows="3"><?php echo htmlspecialchars($homeSettings["leader_bio"] ?? ""); ?></textarea>
                             </div>
+                            <div class="col-12"><hr /><h3 class="h6 text-muted mb-2">Contact & Footer (shown site-wide)</h3></div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="contact_address">Address</label>
+                                <input class="form-control" id="contact_address" name="contact_address" type="text" value="<?php echo htmlspecialchars($homeSettings["contact_address"] ?? "Garowe, Puntland, Somalia"); ?>" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="contact_email">Email</label>
+                                <input class="form-control" id="contact_email" name="contact_email" type="text" value="<?php echo htmlspecialchars($homeSettings["contact_email"] ?? "info@admasuniversity.edu.so"); ?>" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label" for="contact_phone">Phone</label>
+                                <input class="form-control" id="contact_phone" name="contact_phone" type="text" value="<?php echo htmlspecialchars($homeSettings["contact_phone"] ?? "+252 90 739 4611"); ?>" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="social_facebook">Facebook URL</label>
+                                <input class="form-control" id="social_facebook" name="social_facebook" type="url" value="<?php echo htmlspecialchars($homeSettings["social_facebook"] ?? "https://www.facebook.com/admaspuntland"); ?>" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="social_twitter">Twitter / X URL</label>
+                                <input class="form-control" id="social_twitter" name="social_twitter" type="url" value="<?php echo htmlspecialchars($homeSettings["social_twitter"] ?? ""); ?>" />
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label" for="social_instagram">Instagram URL</label>
+                                <input class="form-control" id="social_instagram" name="social_instagram" type="url" value="<?php echo htmlspecialchars($homeSettings["social_instagram"] ?? ""); ?>" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="footer_about_text">Footer About Text</label>
+                                <textarea class="form-control" id="footer_about_text" name="footer_about_text" rows="2"><?php echo htmlspecialchars($homeSettings["footer_about_text"] ?? "A modern, trusted and professional university committed to academic excellence, based in Garowe, the capital of Puntland State, Somalia."); ?></textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label" for="footer_copyright_text">Copyright Text</label>
+                                <input class="form-control" id="footer_copyright_text" name="footer_copyright_text" type="text" value="<?php echo htmlspecialchars($homeSettings["footer_copyright_text"] ?? "© 2026 Admas University. All rights reserved."); ?>" />
+                            </div>
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary">Save Home/About Settings</button>
                             </div>
@@ -1452,12 +1526,12 @@ $conn->close();
 
             <div id="panel-departments" class="card border-0 shadow-sm mb-4">
                 <div class="card-body">
-                    <h2 class="h5 mb-3"><i class="bi bi-building-fill me-2 text-primary"></i>Departments (Add / Edit / Delete)</h2>
+                    <h2 class="h5 mb-3"><i class="bi bi-building-fill me-2 text-primary"></i>Faculty (Add / Edit / Delete)</h2>
                     <form method="POST" enctype="multipart/form-data">
                         <input type="hidden" name="create_department" value="1" />
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label">Department Name</label>
+                                <label class="form-label">Faculty Name</label>
                                 <input class="form-control" name="dept_name" type="text" required />
                             </div>
                             <div class="col-md-4">
@@ -1466,7 +1540,7 @@ $conn->close();
                                 <div class="form-text">Use Bootstrap Icons class like: <code>bi bi-building</code></div>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Department Image (optional)</label>
+                                <label class="form-label">Faculty Image (optional)</label>
                                 <input class="form-control" name="dept_image" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" />
                             </div>
                             <div class="col-12">
@@ -1477,7 +1551,7 @@ Faculty of Computer Science
 Faculty of Health Sciences"></textarea>
                             </div>
                             <div class="col-12">
-                                <button type="submit" class="btn btn-primary">Add Department</button>
+                                <button type="submit" class="btn btn-primary">Add Faculty</button>
                             </div>
                         </div>
                     </form>
@@ -1497,14 +1571,14 @@ Faculty of Health Sciences"></textarea>
                             </thead>
                             <tbody>
                                 <?php if (count($departmentItems) === 0): ?>
-                                    <tr><td colspan="7" class="text-center text-muted">No departments yet.</td></tr>
+                                    <tr><td colspan="7" class="text-center text-muted">No faculty yet.</td></tr>
                                 <?php else: ?>
                                     <?php foreach ($departmentItems as $d): ?>
                                         <tr>
                                             <td><?php echo (int) $d["id"]; ?></td>
                                             <td>
                                                 <?php if (!empty($d["image_path"])): ?>
-                                                    <img src="<?php echo htmlspecialchars($d["image_path"]); ?>" alt="Department image" style="width:80px;height:55px;object-fit:cover;border-radius:6px;" />
+                                                    <img src="<?php echo htmlspecialchars($d["image_path"]); ?>" alt="Faculty image" style="width:80px;height:55px;object-fit:cover;border-radius:6px;" />
                                                 <?php else: ?>
                                                     <span class="text-muted">No image</span>
                                                 <?php endif; ?>
@@ -1548,7 +1622,7 @@ Faculty of Health Sciences"></textarea>
                                                         <button type="submit" class="btn btn-warning btn-sm">Edit</button>
                                                     </form>
                                                 <?php endif; ?>
-                                                <form method="POST" onsubmit="return confirm('Delete this department?');">
+                                                <form method="POST" onsubmit="return confirm('Delete this faculty?');">
                                                     <input type="hidden" name="delete_department" value="1" />
                                                     <input type="hidden" name="dept_id" value="<?php echo (int) $d["id"]; ?>" />
                                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
