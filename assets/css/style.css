@@ -1,19 +1,19 @@
 :root {
-    --primary: #0b3c5d;
-    --primary-deep: #082d46;
-    --navy: #082d46;
+    --primary: #1e3a8a;
+    --primary-deep: #0f172a;
+    --navy: #1e3a8a;
     --sky: #1ab5f1;
-    --sky-deep: #0ea5e9;
+    --sky-deep: #1290c7;
     --secondary: #ffffff;
     --accent: #1ab5f1;
-    --accent-gold: #f2c94c;
+    --accent-gold: #d97706;
     --text: #1c2733;
     --muted: #637184;
     --surface: #f4f8fc;
     --card-radius: 14px;
     --card-radius-lg: 22px;
-    --card-shadow: 0 8px 22px rgba(8, 45, 70, .08);
-    --card-shadow-hover: 0 14px 28px rgba(8, 45, 70, .16);
+    --card-shadow: 0 8px 22px rgba(15, 23, 42, .08);
+    --card-shadow-hover: 0 14px 28px rgba(15, 23, 42, .16);
     --sky-soft: #e6f6fd;
     --sky-glow: rgba(26, 181, 241, .25);
 }
@@ -24,10 +24,13 @@ body {
     color: var(--text);
     background: var(--secondary);
 }
-h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
+h1, h2, h3, h4, h5, h6, .section-title {
+    font-family: "Fraunces", "Poppins", "Montserrat", serif;
+}
+.navbar-brand span {
     font-family: "Poppins", "Montserrat", sans-serif;
 }
-.section-title { font-size: clamp(1.55rem, 2vw, 2.15rem); font-weight: 700; }
+.section-title { font-size: clamp(1.55rem, 2vw, 2.15rem); font-weight: 700; letter-spacing: -.015em; }
 
 /* =========================================
    Fixed header (top info bar + navbar stacked together)
@@ -40,7 +43,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     z-index: 1030;
 }
 
-#home, #about, #achievements, #programs, #teachers, #portal, #news, #admissions, #contact {
+#home, #about, #achievements, #programs, #teachers, #testimonials, #news, #admissions, #contact {
     scroll-margin-top: 118px;
 }
 
@@ -132,7 +135,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
    About (banner + leader message + mission/vision)
 ========================================= */
 .about-banner {
-    background: linear-gradient(135deg, var(--navy), var(--primary));
+    background: var(--surface);
     padding: 4rem 0 4.5rem;
     position: relative;
     overflow: hidden;
@@ -141,27 +144,27 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
 .about-banner::after {
     content: "";
     position: absolute;
-    border: 1px solid rgba(255, 255, 255, .14);
+    border: 1px solid rgba(15, 23, 42, .08);
     border-radius: 50%;
     pointer-events: none;
 }
 .about-banner::before { width: 320px; height: 320px; top: -140px; right: -60px; }
-.about-banner::after { width: 200px; height: 200px; bottom: -100px; right: 140px; border-color: rgba(242, 201, 76, .18); }
+.about-banner::after { width: 200px; height: 200px; bottom: -100px; right: 140px; border-color: rgba(217, 119, 6, .18); }
 .about-banner-title {
-    color: #fff;
+    color: var(--text);
     font-size: clamp(1.75rem, 3vw, 2.5rem);
     font-weight: 800;
     margin-bottom: .85rem;
 }
 .about-banner-body {
-    color: rgba(255, 255, 255, .82);
+    color: var(--muted);
     font-size: 1.05rem;
     max-width: 640px;
     margin-bottom: 0;
 }
 
 .leader-message-card {
-    background: var(--surface);
+    background: #fff;
     border-radius: var(--card-radius-lg);
     padding: 2rem;
     margin-top: -3.5rem;
@@ -185,6 +188,19 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     color: var(--primary);
     margin-bottom: .6rem;
 }
+.about-block-title i { color: var(--sky-deep); margin-right: .4rem; }
+
+.detail-heading-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: var(--sky-soft);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.detail-heading-icon i { color: var(--sky-deep); font-size: 1.4rem; }
 
 /* =========================================
    Standalone detail pages (news/department/staff/testimonial-details.php)
@@ -194,13 +210,13 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     display: inline-flex;
     align-items: center;
     gap: .4rem;
-    color: rgba(255, 255, 255, .85);
+    color: var(--primary);
     font-weight: 600;
     font-size: .9rem;
     text-decoration: none;
     margin-bottom: 1.25rem;
 }
-.back-link:hover { color: #fff; text-decoration: underline; }
+.back-link:hover { color: var(--sky-deep); text-decoration: underline; }
 .detail-body {
     font-size: 1.05rem;
     line-height: 1.85;
@@ -220,6 +236,14 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
    Shared section / card styling
 ========================================= */
 .section-surface { background: var(--surface); }
+
+/* Section divider lines (visual rhythm while scrolling) */
+#programs, #news, #teachers, #testimonials, #about, #contact {
+    border-top: 1px solid rgba(15, 23, 42, .08);
+}
+#admissions {
+    border-top: 3px solid var(--navy);
+}
 
 #about { position: relative; overflow: hidden; }
 #about::before {
@@ -259,13 +283,15 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     overflow: hidden;
 }
 
-.dept-card,
-.news-card,
 .staff-card,
 .testimonial-card,
 .about-card,
 .achievement-card {
     border-left: 4px solid var(--sky) !important;
+}
+.dept-card,
+.news-card {
+    border: 1px solid rgba(15, 23, 42, .08) !important;
 }
 
 .dept-card,
@@ -299,13 +325,25 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     margin-bottom: .75rem;
 }
 
+#achievements {
+    position: relative;
+    overflow: hidden;
+    border-top: 3px solid var(--accent-gold);
+    border-bottom: 1px solid rgba(15, 23, 42, .08);
+    background-color: #f3f4f6;
+    background-image: repeating-linear-gradient(135deg, rgba(15, 23, 42, .045) 0, rgba(15, 23, 42, .045) 1px, transparent 1px, transparent 10px);
+}
+
 .achievement-card {
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(30, 58, 138, .12) !important;
     border-radius: var(--card-radius-lg);
-    transition: transform .3s ease, box-shadow .3s ease;
+    transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
 }
 .achievement-card:hover {
     transform: translateY(-8px);
     box-shadow: var(--card-shadow-hover) !important;
+    border-color: rgba(30, 58, 138, .28) !important;
 }
 .achievement-card .dept-icon-badge {
     width: 64px;
@@ -361,6 +399,41 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     border-radius: 999px;
 }
 
+.dept-category-label {
+    display: inline-block;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--sky-deep);
+}
+.dept-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+.dept-readmore {
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+    color: var(--primary);
+    text-decoration: none;
+}
+.dept-readmore:hover { color: var(--sky-deep); }
+.dept-icon-badge-sm {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--sky-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.dept-icon-badge-sm i { color: var(--sky-deep); font-size: 1.05rem; }
+
 .portal-box {
     border-radius: 20px;
     background: linear-gradient(145deg, #fff, #f6fbff);
@@ -379,6 +452,32 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
     transition: all .25s ease;
 }
 .news-card:hover .news-content { -webkit-line-clamp: unset; max-height: none; color: #2f3f52; }
+
+.news-meta-date {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.news-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    border-top: 1px solid rgba(15, 23, 42, .08);
+    padding-top: .85rem;
+    margin-top: .75rem;
+}
+.news-badge {
+    font-size: 11px;
+    padding: 4px 10px;
+    background: var(--navy);
+    color: #fff;
+    border-radius: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
 
 .staff-photo-wrap { position: relative; overflow: hidden; }
 .staff-photo { width: 100%; height: 240px; object-fit: cover; transition: transform .5s ease; }
@@ -425,7 +524,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
 /* =========================================
    Footer
 ========================================= */
-.footer-dark { background: linear-gradient(140deg, var(--navy), var(--primary)); }
+.footer-dark { background: linear-gradient(140deg, var(--primary-deep), var(--navy)); }
 .footer-dark a { color: #d9e9f4; text-decoration: none; }
 .footer-dark a:hover { color: #fff; }
 .footer-dark h6 { color: #fff; font-weight: 700; letter-spacing: .3px; }
@@ -450,14 +549,20 @@ h1, h2, h3, h4, h5, h6, .navbar-brand span, .section-title {
 ========================================= */
 .reveal-on-scroll {
     opacity: 0;
-    transform: translateY(26px);
-    transition: opacity .7s ease, transform .7s ease;
+    transform: translateY(50px);
+    transition: opacity .75s cubic-bezier(.25,.75,.4,1), transform .75s cubic-bezier(.25,.75,.4,1);
 }
-.reveal-on-scroll.reveal-up { transform: translateY(26px); }
-.reveal-on-scroll.reveal-left { transform: translateX(-40px); }
-.reveal-on-scroll.reveal-right { transform: translateX(40px); }
+.reveal-on-scroll.reveal-up { transform: translateY(50px); }
+.reveal-on-scroll.reveal-left { transform: translateX(-60px); }
+.reveal-on-scroll.reveal-right { transform: translateX(60px); }
 .reveal-on-scroll.reveal-zoom { transform: scale(.92); }
+.reveal-on-scroll.reveal-slow { transition-duration: 1.6s; }
 .reveal-on-scroll.active { opacity: 1; transform: none; }
+
+/* Stagger grid items so they don't all animate in at once */
+.row > .reveal-on-scroll:nth-child(2) { transition-delay: .12s; }
+.row > .reveal-on-scroll:nth-child(3) { transition-delay: .24s; }
+.row > .reveal-on-scroll:nth-child(4) { transition-delay: .36s; }
 
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(24px); }

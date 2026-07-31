@@ -50,6 +50,13 @@ document.addEventListener("DOMContentLoaded", function () {
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#39;");
 
+    const formatNewsDate = (value) => {
+        if (!value) return "";
+        const parsed = new Date(String(value).replace(" ", "T"));
+        if (isNaN(parsed.getTime())) return escapeHtml(value);
+        return parsed.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    };
+
     // Change navbar background after user scrolls down.
     function handleNavbarScroll() {
         if (window.scrollY > 30) {
@@ -174,22 +181,26 @@ document.addEventListener("DOMContentLoaded", function () {
                         : item.post_url || "";
                     const isExternal = !item.id && !!item.post_url;
                     return `
-                        <div class="col-12 col-md-6 col-lg-4">
+                        <div class="col-12 col-md-6 col-lg-4 reveal-on-scroll reveal-up">
                             <div class="card border-0 shadow-sm h-100 news-card" role="button"
                                 data-news-id="${escapeHtml(item.id || "")}"
                                 data-news-url="${escapeHtml(item.post_url || "")}">
                                 ${imageHtml}
-                                <div class="card-body">
+                                <div class="card-body d-flex flex-column">
+                                    <p class="news-meta-date mb-2">${formatNewsDate(item.created_at)}</p>
                                     <h5 class="card-title">${escapeHtml(item.title)}</h5>
-                                    <p class="text-muted small mb-2">${escapeHtml(item.created_at)}</p>
                                     <p class="card-text mb-2 news-content">${escapeHtml(item.body)}</p>
-                                    ${detailUrl ? `<a href="${escapeHtml(detailUrl)}" class="btn btn-sm btn-outline-primary fw-semibold"${isExternal ? ` target="_blank" rel="noopener"` : ""}>See More</a>` : ""}
+                                    <div class="news-footer mt-auto">
+                                        ${detailUrl ? `<a href="${escapeHtml(detailUrl)}" class="btn btn-sm btn-outline-primary fw-semibold"${isExternal ? ` target="_blank" rel="noopener"` : ""}>See More</a>` : "<span></span>"}
+                                        <span class="news-badge">News</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     `;
                 })
                 .join("");
+            observeRevealElements();
         } catch (error) {
             newsContainer.innerHTML = `
                 <div class="col-12">
@@ -381,7 +392,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         ? `<img src="${escapeHtml(item.image_path)}" class="card-img-top testimonial-image" alt="${escapeHtml(item.student_name)}">`
                         : "";
                     return `
-                        <div class="col-12 col-md-6 col-lg-3">
+                        <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll reveal-up">
                             <div class="card border-0 shadow-sm h-100 testimonial-card" role="button"
                                 data-testimonial-id="${escapeHtml(item.id)}">
                                 ${imageHtml}
@@ -396,6 +407,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     `;
                 })
                 .join("");
+            observeRevealElements();
         } catch (e) {
             testimonialsContainer.innerHTML = `
                 <div class="col-12"><div class="alert alert-danger mb-0">Unable to load testimonials now.</div></div>
@@ -425,7 +437,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         ? `<img src="${escapeHtml(item.image_path)}" class="staff-photo" alt="${escapeHtml(item.full_name)}">`
                         : "";
                     return `
-                        <div class="col-12 col-md-6 col-lg-3">
+                        <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll reveal-up">
                             <div class="card border-0 shadow-sm h-100 staff-card" role="button"
                                 data-staff-id="${escapeHtml(item.id)}">
                                 <div class="staff-photo-wrap">
@@ -446,6 +458,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     `;
                 })
                 .join("");
+            observeRevealElements();
         } catch (e) {
             staffContainer.innerHTML = `
                 <div class="col-12"><div class="alert alert-danger mb-0">Unable to load staff now.</div></div>
@@ -474,16 +487,18 @@ document.addEventListener("DOMContentLoaded", function () {
                     const icon = item.icon_class ? `<i class="${escapeHtml(item.icon_class)}"></i>` : `<i class="bi bi-building"></i>`;
                     const imageHtml = item.image_path ? `<img src="${escapeHtml(item.image_path)}" class="card-img-top dept-image" alt="${escapeHtml(item.name)}">` : "";
                     return `
-                        <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll">
+                        <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll reveal-up">
                             <div class="dept-card card border-0 shadow-sm h-100" role="button" data-dept-id="${escapeHtml(item.id)}">
                                 ${imageHtml}
-                                <div class="card-body text-center p-4">
-                                    ${item.image_path ? "" : `<div class="dept-icon-badge mx-auto mb-3">${icon}</div>`}
-                                    <h5 class="dept-name mb-2">${escapeHtml(item.name)}</h5>
-                                    <div class="accent-line mx-auto mb-3"></div>
-                                    <a href="department-details.php?id=${encodeURIComponent(item.id)}" class="btn btn-outline-primary btn-sm fw-semibold">
-                                        See More
-                                    </a>
+                                <div class="card-body text-start p-4 d-flex flex-column">
+                                    <span class="dept-category-label mb-2">Faculty</span>
+                                    <h5 class="dept-name mb-3">${escapeHtml(item.name)}</h5>
+                                    <div class="dept-footer mt-auto">
+                                        <a href="department-details.php?id=${encodeURIComponent(item.id)}" class="dept-readmore">
+                                            See More <i class="bi bi-arrow-right ms-1"></i>
+                                        </a>
+                                        <div class="dept-icon-badge-sm">${icon}</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

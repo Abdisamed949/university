@@ -34,7 +34,10 @@ require_once "includes/header.php";
     <div class="container position-relative">
         <a href="index.html#programs" class="back-link"><i class="bi bi-arrow-left"></i> Back to Faculty</a>
         <?php if ($item): ?>
-            <h1 class="about-banner-title"><?php echo htmlspecialchars($item["name"]); ?></h1>
+            <h1 class="about-banner-title d-flex align-items-center gap-3">
+                <span class="detail-heading-icon"><i class="<?php echo htmlspecialchars($item["icon_class"] ?: "bi bi-mortarboard"); ?>"></i></span>
+                <?php echo htmlspecialchars($item["name"]); ?>
+            </h1>
         <?php else: ?>
             <h1 class="about-banner-title">Faculty Not Found</h1>
         <?php endif; ?>
@@ -49,7 +52,7 @@ require_once "includes/header.php";
             <?php else: ?>
                 <div class="dept-icon-badge mb-4"><i class="<?php echo htmlspecialchars($item["icon_class"] ?: "bi bi-building"); ?>"></i></div>
             <?php endif; ?>
-            <h4 class="about-block-title">Faculties &amp; Programs</h4>
+            <h4 class="about-block-title"><i class="bi bi-collection"></i>Faculties &amp; Programs</h4>
             <?php if ($faculties): ?>
                 <ul class="department-list">
                     <?php foreach ($faculties as $f): ?>
