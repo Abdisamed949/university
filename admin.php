@@ -10,6 +10,9 @@ $aboutItems = [];
 $eventItems = [];
 $testimonialItems = [];
 $courseItems = [];
+$galleryItems = [];
+$faqItems = [];
+$downloadItems = [];
 $departmentItems = [];
 $homeSettings = null;
 $errorMessage = "";
@@ -18,6 +21,7 @@ $editingNewsId = 0;
 $editingStaffId = 0;
 $editingTestimonialId = 0;
 $editingCourseId = 0;
+$editingFaqId = 0;
 $editingDepartmentId = 0;
 $studentsList = [];
 $recentGrades = [];
@@ -108,6 +112,25 @@ $conn->query("CREATE TABLE IF NOT EXISTS courses (
     detail_text TEXT DEFAULT NULL,
     icon_class VARCHAR(80) DEFAULT NULL,
     image_path VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)");
+$conn->query("CREATE TABLE IF NOT EXISTS gallery_images (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    caption VARCHAR(255) DEFAULT NULL,
+    image_path VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)");
+$conn->query("CREATE TABLE IF NOT EXISTS faq_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    question VARCHAR(255) NOT NULL,
+    answer TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)");
+$conn->query("CREATE TABLE IF NOT EXISTS downloads (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(200) NOT NULL,
+    file_path VARCHAR(255) NOT NULL,
+    file_ext VARCHAR(10) DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 )");
 $conn->query("CREATE TABLE IF NOT EXISTS departments (
@@ -239,6 +262,35 @@ function uploadImage(string $fileKey, string $folder): ?string
     $targetPath = $uploadDir . "/" . $newName;
     if (move_uploaded_file($tmpName, $targetPath)) {
         return "assets/images/" . $folder . "/" . $newName;
+    }
+
+    return null;
+}
+
+function uploadDocument(string $fileKey): ?string
+{
+    if (!isset($_FILES[$fileKey]) || $_FILES[$fileKey]["error"] !== UPLOAD_ERR_OK) {
+        return null;
+    }
+
+    $tmpName = $_FILES[$fileKey]["tmp_name"];
+    $originalName = basename($_FILES[$fileKey]["name"]);
+    $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+    $allowed = ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx"];
+
+    if (!in_array($ext, $allowed, true)) {
+        return null;
+    }
+
+    $uploadDir = __DIR__ . "/assets/documents";
+    if (!is_dir($uploadDir)) {
+        mkdir($uploadDir, 0777, true);
+    }
+
+    $newName = "doc_" . time() . "_" . mt_rand(1000, 9999) . "." . $ext;
+    $targetPath = $uploadDir . "/" . $newName;
+    if (move_uploaded_file($tmpName, $targetPath)) {
+        return "assets/documents/" . $newName;
     }
 
     return null;
@@ -815,6 +867,35 @@ if ($isLoggedIn && $_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
+    if (isset($_POST["create_gallery_image"])) {
+        $caption = trim($_POST["gallery_caption"] ?? "");
+        $imagePath = uploadImage("gallery_image", "gallery");
+        if ($imagePath === null) {
+            $errorMessage = "Please choose a valid image file (jpg, jpeg, png, webp, gif).";
+        } else {
+            $stmt = $conn->prepare("INSERT INTO gallery_images (caption, image_path) VALUES (?, ?)");
+            if ($stmt) {
+                $stmt->bind_param("ss", $caption, $imagePath);
+                $stmt->execute();
+                $stmt->close();
+                $flashMessage = "Photo added to gallery.";
+            }
+        }
+    }
+
+    if (isset($_POST["delete_gallery_image"])) {
+        $galleryId = (int) ($_POST["gallery_id"] ?? 0);
+        if ($galleryId > 0) {
+            $stmt = $conn->prepare("DELETE FROM gallery_images WHERE id = ?");
+            if ($stmt) {
+                $stmt->bind_param("i", $galleryId);
+                $stmt->execute();
+                $stmt->close();
+                $flashMessage = "Photo removed from gallery.";
+            }
+        }
+    }
+
     if (isset($_POST["delete_department"])) {
         $deptId = (int) ($_POST["dept_id"] ?? 0);
         if ($deptId > 0) {
@@ -886,6 +967,84 @@ if ($isLoggedIn && $_SERVER["REQUEST_METHOD"] === "POST") {
                 }
             }
             $flashMessage = "Course updated.";
+        }
+    }
+
+    if (isset($_POST["create_faq"])) {
+        $question = trim($_POST["faq_question"] ?? "");
+        $answer = trim($_POST["faq_answer"] ?? "");
+        if ($question === "" || $answer === "") {
+            $errorMessage = "Both question and answer are required.";
+        } else {
+            $stmt = $conn->prepare("INSERT INTO faq_items (question, answer) VALUES (?, ?)");
+            if ($stmt) {
+                $stmt->bind_param("ss", $question, $answer);
+                $stmt->execute();
+                $stmt->close();
+                $flashMessage = "FAQ added successfully.";
+            }
+        }
+    }
+
+    if (isset($_POST["delete_faq"])) {
+        $faqId = (int) ($_POST["faq_id"] ?? 0);
+        if ($faqId > 0) {
+            $stmt = $conn->prepare("DELETE FROM faq_items WHERE id = ?");
+            if ($stmt) {
+                $stmt->bind_param("i", $faqId);
+                $stmt->execute();
+                $stmt->close();
+                $flashMessage = "FAQ deleted.";
+            }
+        }
+    }
+
+    if (isset($_POST["start_edit_faq"])) {
+        $editingFaqId = (int) ($_POST["faq_id"] ?? 0);
+    }
+
+    if (isset($_POST["save_edit_faq"])) {
+        $faqId = (int) ($_POST["faq_id"] ?? 0);
+        $question = trim($_POST["faq_question"] ?? "");
+        $answer = trim($_POST["faq_answer"] ?? "");
+        if ($faqId > 0 && $question !== "" && $answer !== "") {
+            $stmt = $conn->prepare("UPDATE faq_items SET question = ?, answer = ? WHERE id = ?");
+            if ($stmt) {
+                $stmt->bind_param("ssi", $question, $answer, $faqId);
+                $stmt->execute();
+                $stmt->close();
+                $flashMessage = "FAQ updated.";
+            }
+        }
+    }
+
+    if (isset($_POST["create_download"])) {
+        $title = trim($_POST["download_title"] ?? "");
+        $filePath = uploadDocument("download_file");
+        if ($title === "" || $filePath === null) {
+            $errorMessage = "A title and a valid document file (PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX) are required.";
+        } else {
+            $ext = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+            $stmt = $conn->prepare("INSERT INTO downloads (title, file_path, file_ext) VALUES (?, ?, ?)");
+            if ($stmt) {
+                $stmt->bind_param("sss", $title, $filePath, $ext);
+                $stmt->execute();
+                $stmt->close();
+                $flashMessage = "Document added successfully.";
+            }
+        }
+    }
+
+    if (isset($_POST["delete_download"])) {
+        $downloadId = (int) ($_POST["download_id"] ?? 0);
+        if ($downloadId > 0) {
+            $stmt = $conn->prepare("DELETE FROM downloads WHERE id = ?");
+            if ($stmt) {
+                $stmt->bind_param("i", $downloadId);
+                $stmt->execute();
+                $stmt->close();
+                $flashMessage = "Document removed.";
+            }
         }
     }
 
@@ -1028,6 +1187,27 @@ if ($isLoggedIn) {
     if ($courseResult) {
         while ($row = $courseResult->fetch_assoc()) {
             $courseItems[] = $row;
+        }
+    }
+
+    $galleryResult = $conn->query("SELECT id, caption, image_path, created_at FROM gallery_images ORDER BY id DESC");
+    if ($galleryResult) {
+        while ($row = $galleryResult->fetch_assoc()) {
+            $galleryItems[] = $row;
+        }
+    }
+
+    $faqResult = $conn->query("SELECT id, question, answer, created_at FROM faq_items ORDER BY id ASC");
+    if ($faqResult) {
+        while ($row = $faqResult->fetch_assoc()) {
+            $faqItems[] = $row;
+        }
+    }
+
+    $downloadResult = $conn->query("SELECT id, title, file_path, file_ext, created_at FROM downloads ORDER BY id DESC");
+    if ($downloadResult) {
+        while ($row = $downloadResult->fetch_assoc()) {
+            $downloadItems[] = $row;
         }
     }
 
@@ -1392,6 +1572,10 @@ $conn->close();
                         <a href="#panel-home"><i class="bi bi-house-gear"></i> Home Settings</a>
                         <a href="#panel-news"><i class="bi bi-megaphone"></i> News</a>
                         <a href="#panel-departments"><i class="bi bi-building"></i> Faculty</a>
+                        <a href="#panel-courses"><i class="bi bi-journal-bookmark"></i> Programs</a>
+                        <a href="#panel-gallery"><i class="bi bi-images"></i> Gallery</a>
+                        <a href="#panel-faq"><i class="bi bi-question-circle"></i> FAQ</a>
+                        <a href="#panel-downloads"><i class="bi bi-cloud-download"></i> Downloads</a>
                         <a href="#panel-staff"><i class="bi bi-people"></i> Teachers/Staff</a>
                         <a href="#panel-about"><i class="bi bi-info-circle"></i> About</a>
                         <a href="#panel-events"><i class="bi bi-calendar-event"></i> Events</a>
@@ -1419,7 +1603,7 @@ $conn->close();
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="hero_button_link">Hero Button Link</label>
-                                <input class="form-control" id="hero_button_link" name="hero_button_link" type="text" placeholder="#programs" value="<?php echo htmlspecialchars($homeSettings["hero_button_link"] ?? "#programs"); ?>" />
+                                <input class="form-control" id="hero_button_link" name="hero_button_link" type="text" placeholder="#faculty" value="<?php echo htmlspecialchars($homeSettings["hero_button_link"] ?? "#faculty"); ?>" />
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label" for="hero_image">Hero Background Image (local)</label>
@@ -1625,6 +1809,303 @@ Faculty of Health Sciences"></textarea>
                                                 <form method="POST" onsubmit="return confirm('Delete this faculty?');">
                                                     <input type="hidden" name="delete_department" value="1" />
                                                     <input type="hidden" name="dept_id" value="<?php echo (int) $d["id"]; ?>" />
+                                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panel-courses" class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-journal-bookmark-fill me-2 text-primary"></i>Programs (Add / Edit / Delete)</h2>
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="create_course" value="1" />
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Program Title</label>
+                                <input class="form-control" name="course_title" type="text" required />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Icon Class (optional)</label>
+                                <input class="form-control" name="course_icon_class" type="text" placeholder="bi bi-mortarboard" />
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Program Image (optional)</label>
+                                <input class="form-control" name="course_image" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Short Description</label>
+                                <input class="form-control" name="course_short" type="text" placeholder="One-line summary shown on the program card" />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Detail / Overview (shown on the program page)</label>
+                                <textarea class="form-control" name="course_detail" rows="3"></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Add Program</button>
+                            </div>
+                        </div>
+                    </form>
+                    <hr />
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Image</th>
+                                    <th>Icon</th>
+                                    <th>Title</th>
+                                    <th>Short Description</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (count($courseItems) === 0): ?>
+                                    <tr><td colspan="7" class="text-center text-muted">No programs yet.</td></tr>
+                                <?php else: ?>
+                                    <?php foreach ($courseItems as $c): ?>
+                                        <tr>
+                                            <td><?php echo (int) $c["id"]; ?></td>
+                                            <td>
+                                                <?php if (!empty($c["image_path"])): ?>
+                                                    <img src="<?php echo htmlspecialchars($c["image_path"]); ?>" alt="Program image" style="width:80px;height:55px;object-fit:cover;border-radius:6px;" />
+                                                <?php else: ?>
+                                                    <span class="text-muted">No image</span>
+                                                <?php endif; ?>
+                                                <?php if ($editingCourseId === (int) $c["id"]): ?>
+                                                    <input type="file" name="course_image" form="editCourseForm<?php echo (int) $c["id"]; ?>" class="form-control form-control-sm mt-2" accept=".jpg,.jpeg,.png,.webp,.gif" />
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <?php if ($editingCourseId === (int) $c["id"]): ?>
+                                                    <form id="editCourseForm<?php echo (int) $c["id"]; ?>" method="POST" enctype="multipart/form-data" class="d-grid gap-2">
+                                                        <input type="hidden" name="save_edit_course" value="1" />
+                                                        <input type="hidden" name="course_id" value="<?php echo (int) $c["id"]; ?>" />
+                                                        <input type="text" name="course_icon_class" class="form-control form-control-sm" value="<?php echo htmlspecialchars($c["icon_class"] ?? ""); ?>" placeholder="bi bi-mortarboard" />
+                                                <?php else: ?>
+                                                    <?php echo htmlspecialchars($c["icon_class"] ?? ""); ?>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <?php if ($editingCourseId === (int) $c["id"]): ?>
+                                                    <input type="text" name="course_title" form="editCourseForm<?php echo (int) $c["id"]; ?>" class="form-control form-control-sm" value="<?php echo htmlspecialchars($c["title"] ?? ""); ?>" required />
+                                                <?php else: ?>
+                                                    <?php echo htmlspecialchars($c["title"] ?? ""); ?>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td style="min-width: 220px;">
+                                                <?php if ($editingCourseId === (int) $c["id"]): ?>
+                                                    <textarea name="course_short" form="editCourseForm<?php echo (int) $c["id"]; ?>" rows="2" class="form-control form-control-sm"><?php echo htmlspecialchars($c["short_description"] ?? ""); ?></textarea>
+                                                    <textarea name="course_detail" form="editCourseForm<?php echo (int) $c["id"]; ?>" rows="3" class="form-control form-control-sm mt-1" placeholder="Detail / overview"><?php echo htmlspecialchars($c["detail_text"] ?? ""); ?></textarea>
+                                                <?php else: ?>
+                                                    <?php echo htmlspecialchars($c["short_description"] ?? ""); ?>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td><?php echo htmlspecialchars($c["created_at"]); ?></td>
+                                            <td class="d-flex gap-2">
+                                                <?php if ($editingCourseId === (int) $c["id"]): ?>
+                                                    <button type="submit" form="editCourseForm<?php echo (int) $c["id"]; ?>" class="btn btn-success btn-sm">Save</button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <form method="POST">
+                                                        <input type="hidden" name="start_edit_course" value="1" />
+                                                        <input type="hidden" name="course_id" value="<?php echo (int) $c["id"]; ?>" />
+                                                        <button type="submit" class="btn btn-warning btn-sm">Edit</button>
+                                                    </form>
+                                                <?php endif; ?>
+                                                <form method="POST" onsubmit="return confirm('Delete this program?');">
+                                                    <input type="hidden" name="delete_course" value="1" />
+                                                    <input type="hidden" name="course_id" value="<?php echo (int) $c["id"]; ?>" />
+                                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panel-gallery" class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-images me-2 text-primary"></i>Gallery (Add / Delete)</h2>
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="create_gallery_image" value="1" />
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Photo</label>
+                                <input class="form-control" name="gallery_image" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Caption (optional)</label>
+                                <input class="form-control" name="gallery_caption" type="text" placeholder="Graduation ceremony 2026" />
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Add Photo</button>
+                            </div>
+                        </div>
+                    </form>
+                    <hr />
+                    <div class="row g-3">
+                        <?php if (count($galleryItems) === 0): ?>
+                            <div class="col-12 text-center text-muted">No photos yet.</div>
+                        <?php else: ?>
+                            <?php foreach ($galleryItems as $g): ?>
+                                <div class="col-6 col-md-3 col-lg-2">
+                                    <div class="card border-0 shadow-sm h-100">
+                                        <img src="<?php echo htmlspecialchars($g["image_path"]); ?>" alt="<?php echo htmlspecialchars($g["caption"] ?? "Gallery photo"); ?>" style="width:100%;height:110px;object-fit:cover;border-radius:6px 6px 0 0;" />
+                                        <div class="card-body p-2">
+                                            <p class="small text-muted mb-2" style="min-height: 2.4em;"><?php echo htmlspecialchars($g["caption"] ?? ""); ?></p>
+                                            <form method="POST" onsubmit="return confirm('Delete this photo?');">
+                                                <input type="hidden" name="delete_gallery_image" value="1" />
+                                                <input type="hidden" name="gallery_id" value="<?php echo (int) $g["id"]; ?>" />
+                                                <button type="submit" class="btn btn-danger btn-sm w-100">Delete</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panel-faq" class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-question-circle-fill me-2 text-primary"></i>FAQ (Add / Edit / Delete)</h2>
+                    <form method="POST">
+                        <input type="hidden" name="create_faq" value="1" />
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Question</label>
+                                <input class="form-control" name="faq_question" type="text" required />
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Answer</label>
+                                <textarea class="form-control" name="faq_answer" rows="3" required></textarea>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Add FAQ</button>
+                            </div>
+                        </div>
+                    </form>
+                    <hr />
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Question</th>
+                                    <th>Answer</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (count($faqItems) === 0): ?>
+                                    <tr><td colspan="4" class="text-center text-muted">No FAQs yet.</td></tr>
+                                <?php else: ?>
+                                    <?php foreach ($faqItems as $f): ?>
+                                        <tr>
+                                            <td><?php echo (int) $f["id"]; ?></td>
+                                            <td style="min-width: 200px;">
+                                                <?php if ($editingFaqId === (int) $f["id"]): ?>
+                                                    <form id="editFaqForm<?php echo (int) $f["id"]; ?>" method="POST" class="d-grid gap-2">
+                                                        <input type="hidden" name="save_edit_faq" value="1" />
+                                                        <input type="hidden" name="faq_id" value="<?php echo (int) $f["id"]; ?>" />
+                                                        <input type="text" name="faq_question" class="form-control form-control-sm" value="<?php echo htmlspecialchars($f["question"] ?? ""); ?>" required />
+                                                <?php else: ?>
+                                                    <?php echo htmlspecialchars($f["question"] ?? ""); ?>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td style="min-width: 260px;">
+                                                <?php if ($editingFaqId === (int) $f["id"]): ?>
+                                                        <textarea name="faq_answer" form="editFaqForm<?php echo (int) $f["id"]; ?>" rows="3" class="form-control form-control-sm" required><?php echo htmlspecialchars($f["answer"] ?? ""); ?></textarea>
+                                                <?php else: ?>
+                                                    <?php echo htmlspecialchars($f["answer"] ?? ""); ?>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td class="d-flex gap-2">
+                                                <?php if ($editingFaqId === (int) $f["id"]): ?>
+                                                    <button type="submit" form="editFaqForm<?php echo (int) $f["id"]; ?>" class="btn btn-success btn-sm">Save</button>
+                                                    </form>
+                                                <?php else: ?>
+                                                    <form method="POST">
+                                                        <input type="hidden" name="start_edit_faq" value="1" />
+                                                        <input type="hidden" name="faq_id" value="<?php echo (int) $f["id"]; ?>" />
+                                                        <button type="submit" class="btn btn-warning btn-sm">Edit</button>
+                                                    </form>
+                                                <?php endif; ?>
+                                                <form method="POST" onsubmit="return confirm('Delete this FAQ?');">
+                                                    <input type="hidden" name="delete_faq" value="1" />
+                                                    <input type="hidden" name="faq_id" value="<?php echo (int) $f["id"]; ?>" />
+                                                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="panel-downloads" class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h2 class="h5 mb-3"><i class="bi bi-cloud-download-fill me-2 text-primary"></i>Downloads (Add / Delete)</h2>
+                    <form method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="create_download" value="1" />
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Document Title</label>
+                                <input class="form-control" name="download_title" type="text" placeholder="Application Form" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">File</label>
+                                <input class="form-control" name="download_file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx" required />
+                                <div class="form-text">Allowed: PDF, DOC, DOCX, XLS, XLSX, PPT, PPTX</div>
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">Add Document</button>
+                            </div>
+                        </div>
+                    </form>
+                    <hr />
+                    <div class="table-responsive">
+                        <table class="table table-striped align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Date</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php if (count($downloadItems) === 0): ?>
+                                    <tr><td colspan="5" class="text-center text-muted">No documents yet.</td></tr>
+                                <?php else: ?>
+                                    <?php foreach ($downloadItems as $dl): ?>
+                                        <tr>
+                                            <td><?php echo (int) $dl["id"]; ?></td>
+                                            <td><?php echo htmlspecialchars($dl["title"]); ?></td>
+                                            <td><span class="badge bg-secondary text-uppercase"><?php echo htmlspecialchars($dl["file_ext"] ?? ""); ?></span></td>
+                                            <td><?php echo htmlspecialchars($dl["created_at"]); ?></td>
+                                            <td class="d-flex gap-2">
+                                                <a href="<?php echo htmlspecialchars($dl["file_path"]); ?>" class="btn btn-outline-primary btn-sm" target="_blank" rel="noopener">View</a>
+                                                <form method="POST" onsubmit="return confirm('Delete this document?');">
+                                                    <input type="hidden" name="delete_download" value="1" />
+                                                    <input type="hidden" name="download_id" value="<?php echo (int) $dl["id"]; ?>" />
                                                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>
                                                 </form>
                                             </td>

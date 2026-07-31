@@ -42,14 +42,32 @@
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item"><a class="nav-link" href="#home">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#programs">Faculty</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#teachers">Teachers</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#testimonials">Testimonials</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#about" role="button" data-bs-toggle="dropdown" aria-expanded="false">About</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#about">About Us</a></li>
+                                <li><a class="dropdown-item" href="#teachers">Our Teachers</a></li>
+                                <li><a class="dropdown-item" href="#gallery">Gallery</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#faculty" role="button" data-bs-toggle="dropdown" aria-expanded="false">Academics</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#faculty">Faculties</a></li>
+                                <li><a class="dropdown-item" href="#programs">Programs</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#admissions" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admissions</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#admissions">Apply Now</a></li>
+                                <li><a class="dropdown-item" href="#faq">FAQ</a></li>
+                                <li><a class="dropdown-item" href="#downloads">Downloads</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="#news">News</a></li>
                         <li class="nav-item"><a class="nav-link" href="student-portal.php">Student Portal</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#admissions">Admissions</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#about">About</a></li>
                         <li class="nav-item"><a class="nav-link" href="#contact">Contact</a></li>
-                        <li class="nav-item"><a class="nav-link" href="admin.php">Admin</a></li>
                     </ul>
                 </div>
             </div>
@@ -64,7 +82,7 @@
             <p id="heroSubtitle" class="lead mt-3 mb-4">A modern, trusted and professional university committed to academic excellence.</p>
             <div class="d-flex justify-content-center gap-2 flex-wrap">
                 <a id="heroButton" href="#admissions" class="btn btn-accent btn-lg px-4">Apply Now</a>
-                <a href="#programs" class="btn btn-outline-light btn-lg px-4">Explore Faculty</a>
+                <a href="#faculty" class="btn btn-outline-light btn-lg px-4">Explore Faculty</a>
             </div>
         </div>
     </header>
@@ -109,13 +127,25 @@
         </div>
     </section>
 
-    <section id="programs" class="py-5 section-surface">
+    <section id="faculty" class="py-5 section-surface">
         <div class="container">
             <div class="text-center mb-5">
                 <h2 class="section-title">Faculty</h2>
             </div>
             <div class="row g-4" id="departmentsContainer">
                 <div class="col-12"><div class="alert alert-secondary mb-0">No faculty yet.</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="programs" class="py-5 bg-white">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="section-title">Programs</h2>
+                <p class="text-muted mb-0">Degrees and specializations offered at Admas University.</p>
+            </div>
+            <div class="row g-4" id="coursesContainer">
+                <div class="col-12"><div class="alert alert-secondary mb-0">No programs yet.</div></div>
             </div>
         </div>
     </section>
@@ -127,6 +157,18 @@
         </div>
     </section>
 
+    <section id="events" class="py-5 bg-white">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h2 class="section-title">Events</h2>
+                <p class="text-muted mb-0">Upcoming and recent events at Admas University.</p>
+            </div>
+            <div class="row g-4" id="eventsPostsContainer">
+                <div class="col-12"><div class="alert alert-secondary mb-0">No events yet.</div></div>
+            </div>
+        </div>
+    </section>
+
     <section id="teachers" class="py-5 bg-white">
         <div class="container">
             <div class="text-center mb-4">
@@ -135,6 +177,18 @@
             </div>
             <div class="row g-4" id="staffContainer">
                 <div class="col-12"><div class="alert alert-secondary mb-0">No staff data yet.</div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="gallery" class="py-5 section-surface">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h2 class="section-title">Campus Gallery</h2>
+                <p class="text-muted mb-0">Moments from campus life, students, and graduation.</p>
+            </div>
+            <div class="row g-3" id="galleryContainer">
+                <div class="col-12"><div class="alert alert-secondary mb-0">No photos yet.</div></div>
             </div>
         </div>
     </section>
@@ -153,6 +207,30 @@
             <div class="row g-4 align-items-center">
                 <div class="col-lg-7"><h2 class="section-title mb-3"><i class="bi bi-clipboard-check me-2 text-primary"></i>Admissions</h2><p class="text-muted">Apply now and start your academic journey at Admas University.</p></div>
                 <div class="col-lg-5"><div class="card border-0 shadow-sm"><div class="card-body p-4"><h5 class="fw-bold mb-3">Quick Apply Form</h5><form action="apply.php" method="POST"><div class="mb-3"><label class="form-label">Full Name</label><input type="text" name="name" class="form-control" required /></div><div class="mb-3"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control" required /></div><div class="mb-3"><label class="form-label">Program</label><input type="text" name="program" class="form-control" required /></div><button type="submit" class="btn btn-primary w-100">Apply</button></form></div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="faq" class="py-5 bg-white">
+        <div class="container" style="max-width: 860px;">
+            <div class="text-center mb-4">
+                <h2 class="section-title">Frequently Asked Questions</h2>
+                <p class="text-muted mb-0">Answers to common questions about admissions, programs, and campus life.</p>
+            </div>
+            <div class="accordion" id="faqAccordion">
+                <div class="text-center text-muted">Loading FAQs...</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="downloads" class="py-5 section-surface">
+        <div class="container" style="max-width: 860px;">
+            <div class="text-center mb-4">
+                <h2 class="section-title">Downloads</h2>
+                <p class="text-muted mb-0">Application forms, handbooks, and other official documents.</p>
+            </div>
+            <div id="downloadsContainer" class="list-group">
+                <div class="text-center text-muted">Loading documents...</div>
             </div>
         </div>
     </section>
@@ -245,7 +323,11 @@
                 </div>
             </div>
             <hr class="my-4" />
-            <small class="d-block text-white-50 text-center" id="footerCopyright">&copy; 2026 Admas University. All rights reserved.</small>
+            <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-2">
+                <small class="d-block text-white-50 text-center" id="footerCopyright">&copy; 2026 Admas University. All rights reserved.</small>
+                <span class="text-white-50 d-none d-sm-inline">&middot;</span>
+                <a href="admin.php" class="text-white-50 small">Staff Login</a>
+            </div>
         </div>
     </footer>
 
@@ -260,6 +342,20 @@
                     <img id="aboutModalImage" class="img-fluid rounded mb-3 d-none" alt="About image" />
                     <p id="aboutModalDate" class="text-muted small mb-2"></p>
                     <p id="aboutModalBody" class="mb-0"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="galleryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="galleryModalCaption">Photo</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <img id="galleryModalImage" class="img-fluid rounded" alt="Gallery photo" />
                 </div>
             </div>
         </div>

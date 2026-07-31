@@ -12,6 +12,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const testimonialsContainer = document.getElementById("testimonialsContainer");
     const staffContainer = document.getElementById("staffContainer");
     const departmentsContainer = document.getElementById("departmentsContainer");
+    const coursesContainer = document.getElementById("coursesContainer");
+    const galleryContainer = document.getElementById("galleryContainer");
+    const faqAccordion = document.getElementById("faqAccordion");
+    const downloadsContainer = document.getElementById("downloadsContainer");
+    const galleryModalEl = document.getElementById("galleryModal");
+    const galleryModalImage = document.getElementById("galleryModalImage");
+    const galleryModalCaption = document.getElementById("galleryModalCaption");
     const heroTitle = document.getElementById("heroTitle");
     const heroSubtitle = document.getElementById("heroSubtitle");
     const heroButton = document.getElementById("heroButton");
@@ -41,6 +48,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const bs = window.bootstrap;
     const canUseModal = !!(bs && bs.Modal);
     const aboutModal = canUseModal && aboutModalEl ? new bs.Modal(aboutModalEl) : null;
+    const galleryModal = canUseModal && galleryModalEl ? new bs.Modal(galleryModalEl) : null;
 
     const escapeHtml = (value) =>
         String(value ?? "")
@@ -94,8 +102,10 @@ document.addEventListener("DOMContentLoaded", function () {
     function handleScrollSpy() {
         const scrollPos = window.scrollY + (siteHeader ? siteHeader.offsetHeight : navbar.offsetHeight) + 40;
         let activeId = null;
+        let bestOffset = -Infinity;
         spySections.forEach((section) => {
-            if (section.offsetTop <= scrollPos) {
+            if (section.offsetTop <= scrollPos && section.offsetTop > bestOffset) {
+                bestOffset = section.offsetTop;
                 activeId = section.id;
             }
         });
@@ -338,35 +348,43 @@ document.addEventListener("DOMContentLoaded", function () {
             }
             const items = await response.json();
             if (!Array.isArray(items) || items.length === 0) {
-                eventsPostsContainer.innerHTML = "";
+                eventsPostsContainer.innerHTML = `
+                    <div class="col-12"><div class="alert alert-secondary mb-0">No events yet.</div></div>
+                `;
                 return;
             }
 
             eventsPostsContainer.innerHTML = items
                 .map((item) => {
                     const imageHtml = item.image_path
-                        ? `<img src="${escapeHtml(item.image_path)}" class="card-img-top" alt="${escapeHtml(item.title)}" style="height: 220px; object-fit: cover;">`
+                        ? `<img src="${escapeHtml(item.image_path)}" class="card-img-top news-image" alt="${escapeHtml(item.title)}">`
                         : "";
                     const videoHtml = item.video_url
-                        ? `<a class="btn btn-outline-primary btn-sm mt-2" href="${escapeHtml(item.video_url)}" target="_blank" rel="noopener">Watch video</a>`
-                        : "";
+                        ? `<a class="btn btn-sm btn-outline-primary fw-semibold" href="${escapeHtml(item.video_url)}" target="_blank" rel="noopener">Watch Video</a>`
+                        : "<span></span>";
                     return `
-                        <div class="col-12 col-md-6 col-lg-4">
-                            <div class="card border-0 shadow-sm h-100">
+                        <div class="col-12 col-md-6 col-lg-4 reveal-on-scroll reveal-up">
+                            <div class="card border-0 shadow-sm h-100 news-card">
                                 ${imageHtml}
-                                <div class="card-body">
+                                <div class="card-body d-flex flex-column">
+                                    <p class="news-meta-date mb-2">${formatNewsDate(item.created_at)}</p>
                                     <h5 class="card-title">${escapeHtml(item.title)}</h5>
-                                    <p class="text-muted small mb-2">${escapeHtml(item.created_at)}</p>
-                                    <p class="card-text mb-0">${escapeHtml(item.body)}</p>
-                                    ${videoHtml}
+                                    <p class="card-text mb-2 news-content">${escapeHtml(item.body)}</p>
+                                    <div class="news-footer mt-auto">
+                                        ${videoHtml}
+                                        <span class="news-badge">Event</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     `;
                 })
                 .join("");
+            observeRevealElements();
         } catch (e) {
-            eventsPostsContainer.innerHTML = "";
+            eventsPostsContainer.innerHTML = `
+                <div class="col-12"><div class="alert alert-danger mb-0">Unable to load events now.</div></div>
+            `;
         }
     }
 
@@ -514,6 +532,167 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    async function loadCourses() {
+        if (!coursesContainer) {
+            return;
+        }
+        try {
+            const response = await fetch("courses-feed.php");
+            if (!response.ok) {
+                throw new Error("Failed to load courses");
+            }
+            const items = await response.json();
+            if (!Array.isArray(items) || items.length === 0) {
+                coursesContainer.innerHTML = `
+                    <div class="col-12"><div class="alert alert-secondary mb-0">No programs yet.</div></div>
+                `;
+                return;
+            }
+            coursesContainer.innerHTML = items
+                .map((item) => {
+                    const icon = item.icon_class ? `<i class="${escapeHtml(item.icon_class)}"></i>` : `<i class="bi bi-mortarboard"></i>`;
+                    const imageHtml = item.image_path ? `<img src="${escapeHtml(item.image_path)}" class="card-img-top dept-image" alt="${escapeHtml(item.title)}">` : "";
+                    return `
+                        <div class="col-12 col-md-6 col-lg-3 reveal-on-scroll reveal-up">
+                            <div class="dept-card card border-0 shadow-sm h-100" role="button" data-course-id="${escapeHtml(item.id)}">
+                                ${imageHtml}
+                                <div class="card-body text-start p-4 d-flex flex-column">
+                                    <span class="dept-category-label mb-2">Program</span>
+                                    <h5 class="dept-name mb-2">${escapeHtml(item.title)}</h5>
+                                    <p class="text-muted small mb-3">${escapeHtml(item.short_description || "")}</p>
+                                    <div class="dept-footer mt-auto">
+                                        <a href="course-details.php?id=${encodeURIComponent(item.id)}" class="dept-readmore">
+                                            See More <i class="bi bi-arrow-right ms-1"></i>
+                                        </a>
+                                        <div class="dept-icon-badge-sm">${icon}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .join("");
+            observeRevealElements();
+        } catch (e) {
+            coursesContainer.innerHTML = `
+                <div class="col-12"><div class="alert alert-danger mb-0">Unable to load programs now.</div></div>
+            `;
+        }
+    }
+
+    async function loadGallery() {
+        if (!galleryContainer) {
+            return;
+        }
+        try {
+            const response = await fetch("gallery-feed.php");
+            if (!response.ok) {
+                throw new Error("Failed to load gallery");
+            }
+            const items = await response.json();
+            if (!Array.isArray(items) || items.length === 0) {
+                galleryContainer.innerHTML = `
+                    <div class="col-12"><div class="alert alert-secondary mb-0">No photos yet.</div></div>
+                `;
+                return;
+            }
+            galleryContainer.innerHTML = items
+                .map((item) => `
+                    <div class="col-6 col-md-4 col-lg-3 reveal-on-scroll reveal-up">
+                        <div class="gallery-thumb" role="button"
+                            data-gallery-image="${escapeHtml(item.image_path)}"
+                            data-gallery-caption="${escapeHtml(item.caption || "")}">
+                            <img src="${escapeHtml(item.image_path)}" alt="${escapeHtml(item.caption || "Gallery photo")}" loading="lazy">
+                        </div>
+                    </div>
+                `)
+                .join("");
+            observeRevealElements();
+        } catch (e) {
+            galleryContainer.innerHTML = `
+                <div class="col-12"><div class="alert alert-danger mb-0">Unable to load gallery now.</div></div>
+            `;
+        }
+    }
+
+    async function loadFAQ() {
+        if (!faqAccordion) {
+            return;
+        }
+        try {
+            const response = await fetch("faq-feed.php");
+            if (!response.ok) {
+                throw new Error("Failed to load FAQ");
+            }
+            const items = await response.json();
+            if (!Array.isArray(items) || items.length === 0) {
+                faqAccordion.innerHTML = `<div class="alert alert-secondary mb-0">No FAQs published yet.</div>`;
+                return;
+            }
+            faqAccordion.innerHTML = items
+                .map((item, index) => {
+                    const isFirst = index === 0;
+                    return `
+                        <div class="accordion-item">
+                            <h2 class="accordion-header" id="faqHeading${index}">
+                                <button class="accordion-button${isFirst ? "" : " collapsed"}" type="button" data-bs-toggle="collapse" data-bs-target="#faqCollapse${index}" aria-expanded="${isFirst ? "true" : "false"}" aria-controls="faqCollapse${index}">
+                                    ${escapeHtml(item.question)}
+                                </button>
+                            </h2>
+                            <div id="faqCollapse${index}" class="accordion-collapse collapse${isFirst ? " show" : ""}" aria-labelledby="faqHeading${index}" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body text-muted">${escapeHtml(item.answer)}</div>
+                            </div>
+                        </div>
+                    `;
+                })
+                .join("");
+        } catch (e) {
+            faqAccordion.innerHTML = `<div class="alert alert-danger mb-0">Unable to load FAQs now.</div>`;
+        }
+    }
+
+    const downloadIcons = {
+        pdf: "bi-file-earmark-pdf-fill text-danger",
+        doc: "bi-file-earmark-word-fill text-primary",
+        docx: "bi-file-earmark-word-fill text-primary",
+        xls: "bi-file-earmark-excel-fill text-success",
+        xlsx: "bi-file-earmark-excel-fill text-success",
+        ppt: "bi-file-earmark-ppt-fill text-warning",
+        pptx: "bi-file-earmark-ppt-fill text-warning",
+    };
+
+    async function loadDownloads() {
+        if (!downloadsContainer) {
+            return;
+        }
+        try {
+            const response = await fetch("downloads-feed.php");
+            if (!response.ok) {
+                throw new Error("Failed to load downloads");
+            }
+            const items = await response.json();
+            if (!Array.isArray(items) || items.length === 0) {
+                downloadsContainer.innerHTML = `<div class="alert alert-secondary mb-0">No documents available yet.</div>`;
+                return;
+            }
+            downloadsContainer.innerHTML = items
+                .map((item) => {
+                    const iconClass = downloadIcons[(item.file_ext || "").toLowerCase()] || "bi-file-earmark-fill text-muted";
+                    return `
+                        <a href="${escapeHtml(item.file_path)}" class="list-group-item list-group-item-action d-flex align-items-center gap-3" target="_blank" rel="noopener" download>
+                            <i class="bi ${iconClass} fs-3"></i>
+                            <span class="flex-grow-1 fw-semibold">${escapeHtml(item.title)}</span>
+                            <span class="badge bg-secondary text-uppercase">${escapeHtml(item.file_ext || "")}</span>
+                            <i class="bi bi-download text-muted"></i>
+                        </a>
+                    `;
+                })
+                .join("");
+        } catch (e) {
+            downloadsContainer.innerHTML = `<div class="alert alert-danger mb-0">Unable to load documents now.</div>`;
+        }
+    }
+
     // Trigger once on initial page load.
     handleNavbarScroll();
     observeRevealElements();
@@ -525,6 +704,10 @@ document.addEventListener("DOMContentLoaded", function () {
     loadTestimonials();
     loadStaff();
     loadDepartments();
+    loadCourses();
+    loadGallery();
+    loadFAQ();
+    loadDownloads();
 
     document.addEventListener("click", (event) => {
         // Whole-card click navigates to the detail page; explicit "See More"
@@ -554,8 +737,10 @@ document.addEventListener("DOMContentLoaded", function () {
         const deptCard = event.target.closest(".dept-card");
         if (deptCard) {
             if (event.target.closest("a")) return;
-            const id = deptCard.getAttribute("data-dept-id");
-            if (id) window.location.href = `department-details.php?id=${encodeURIComponent(id)}`;
+            const deptId = deptCard.getAttribute("data-dept-id");
+            const courseId = deptCard.getAttribute("data-course-id");
+            if (deptId) window.location.href = `department-details.php?id=${encodeURIComponent(deptId)}`;
+            else if (courseId) window.location.href = `course-details.php?id=${encodeURIComponent(courseId)}`;
             return;
         }
 
@@ -585,6 +770,16 @@ document.addEventListener("DOMContentLoaded", function () {
                 imgEl.classList.add("d-none");
             }
             aboutModal.show();
+            return;
+        }
+
+        const galleryThumb = event.target.closest(".gallery-thumb");
+        if (galleryThumb && galleryModal) {
+            const image = galleryThumb.getAttribute("data-gallery-image") || "";
+            const caption = galleryThumb.getAttribute("data-gallery-caption") || "Photo";
+            galleryModalImage.src = image;
+            galleryModalCaption.textContent = caption;
+            galleryModal.show();
             return;
         }
     });

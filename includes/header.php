@@ -82,13 +82,32 @@ $socialInstagram = $siteSettings["social_instagram"] ?? "#";
                 <div class="collapse navbar-collapse" id="mainNav">
                     <ul class="navbar-nav ms-auto">
                         <li class="nav-item"><a class="nav-link" href="index.html#home">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" href="index.html#programs">Faculty</a></li>
-                        <li class="nav-item"><a class="nav-link" href="index.html#teachers">Teachers</a></li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="index.html#about" role="button" data-bs-toggle="dropdown" aria-expanded="false">About</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="index.html#about">About Us</a></li>
+                                <li><a class="dropdown-item" href="index.html#teachers">Our Teachers</a></li>
+                                <li><a class="dropdown-item" href="index.html#gallery">Gallery</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="index.html#faculty" role="button" data-bs-toggle="dropdown" aria-expanded="false">Academics</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="index.html#faculty">Faculties</a></li>
+                                <li><a class="dropdown-item" href="index.html#programs">Programs</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="index.html#admissions" role="button" data-bs-toggle="dropdown" aria-expanded="false">Admissions</a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="index.html#admissions">Apply Now</a></li>
+                                <li><a class="dropdown-item" href="index.html#faq">FAQ</a></li>
+                                <li><a class="dropdown-item" href="index.html#downloads">Downloads</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item"><a class="nav-link" href="index.html#news">News</a></li>
                         <li class="nav-item"><a class="nav-link" href="student-portal.php">Student Portal</a></li>
-                        <li class="nav-item"><a class="nav-link" href="index.html#admissions">Admissions</a></li>
-                        <li class="nav-item"><a class="nav-link" href="index.html#about">About</a></li>
                         <li class="nav-item"><a class="nav-link" href="index.html#contact">Contact</a></li>
-                        <li class="nav-item"><a class="nav-link" href="admin.php">Admin</a></li>
                     </ul>
                 </div>
             </div>

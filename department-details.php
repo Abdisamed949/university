@@ -32,7 +32,7 @@ require_once "includes/header.php";
 
 <section class="about-banner">
     <div class="container position-relative">
-        <a href="index.html#programs" class="back-link"><i class="bi bi-arrow-left"></i> Back to Faculty</a>
+        <a href="index.html#faculty" class="back-link"><i class="bi bi-arrow-left"></i> Back to Faculty</a>
         <?php if ($item): ?>
             <h1 class="about-banner-title d-flex align-items-center gap-3">
                 <span class="detail-heading-icon"><i class="<?php echo htmlspecialchars($item["icon_class"] ?: "bi bi-mortarboard"); ?>"></i></span>

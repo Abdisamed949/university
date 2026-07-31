@@ -34,7 +34,11 @@
                 </div>
             </div>
             <hr class="my-4" />
-            <small class="d-block text-white-50 text-center"><?php echo $footerCopyrightText; ?></small>
+            <div class="d-flex flex-column flex-sm-row justify-content-center align-items-center gap-2">
+                <small class="d-block text-white-50 text-center"><?php echo $footerCopyrightText; ?></small>
+                <span class="text-white-50 d-none d-sm-inline">&middot;</span>
+                <a href="admin.php" class="text-white-50 small">Staff Login</a>
+            </div>
         </div>
     </footer>
 

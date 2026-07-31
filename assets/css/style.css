@@ -43,7 +43,7 @@ h1, h2, h3, h4, h5, h6, .section-title {
     z-index: 1030;
 }
 
-#home, #about, #achievements, #programs, #teachers, #testimonials, #news, #admissions, #contact {
+#home, #about, #achievements, #faculty, #programs, #teachers, #gallery, #testimonials, #news, #events, #admissions, #faq, #downloads, #contact {
     scroll-margin-top: 118px;
 }
 
@@ -238,7 +238,7 @@ h1, h2, h3, h4, h5, h6, .section-title {
 .section-surface { background: var(--surface); }
 
 /* Section divider lines (visual rhythm while scrolling) */
-#programs, #news, #teachers, #testimonials, #about, #contact {
+#faculty, #programs, #news, #events, #teachers, #gallery, #testimonials, #faq, #downloads, #about, #contact {
     border-top: 1px solid rgba(15, 23, 42, .08);
 }
 #admissions {
@@ -260,9 +260,9 @@ h1, h2, h3, h4, h5, h6, .section-title {
     z-index: 0;
 }
 
-#programs { position: relative; overflow: hidden; }
-#programs .container { position: relative; z-index: 1; }
-#programs::after {
+#faculty { position: relative; overflow: hidden; }
+#faculty .container { position: relative; z-index: 1; }
+#faculty::after {
     content: "";
     position: absolute;
     bottom: -60px;
@@ -504,6 +504,35 @@ h1, h2, h3, h4, h5, h6, .section-title {
     font-size: 1.05rem;
     color: var(--primary);
 }
+
+.gallery-thumb {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--card-radius);
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+.gallery-thumb:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--card-shadow-hover);
+}
+.gallery-thumb img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    transition: transform .4s ease;
+    display: block;
+}
+.gallery-thumb:hover img { transform: scale(1.06); }
+
+#faqAccordion .accordion-button:not(.collapsed) {
+    background: var(--sky-soft);
+    color: var(--primary);
+    box-shadow: none;
+}
+#faqAccordion .accordion-button:focus { box-shadow: 0 0 0 .2rem var(--sky-glow); }
+#faqAccordion .accordion-item { border-color: rgba(15, 23, 42, .08); }
 .staff-role { font-style: italic; }
 .staff-card:hover { box-shadow: 0 8px 24px var(--sky-glow) !important; }
 
